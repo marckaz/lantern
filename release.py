@@ -6,6 +6,9 @@
     <module>.lkm                   one file per module
     catalog.json                   module list with sizes and SHA-256 checksums; the app's Modules page reads it
 
+The Mac builds (Lantern-mac-apple-silicon.zip, Lantern-mac-intel.zip) are made by the
+Mac build GitHub Action (.github/workflows/mac.yml), which runs when the release is published.
+
     python release.py                       # build everything
     python release.py --skip-exe            # no PyInstaller build
     python release.py --base-url URL        # where modules will be downloaded from (default: the GitHub release)

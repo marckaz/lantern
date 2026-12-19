@@ -18,7 +18,7 @@ Measured on an ordinary Windows desktop with all 6 modules installed. A blink ta
 
 - **No internet needed.** Once you've downloaded the modules, you can unplug the router and Lantern works exactly the same.
 - **Nothing leaves your computer.** There are no accounts, no tracking, no telemetry and no cloud services. Lantern only talks to the internet when *you* click Install on the Modules page.
-- **Nothing to install.** It's one program plus a folder of module files. Copy that folder to a USB stick and it runs on any Windows PC. It also runs on Linux and macOS with Python.
+- **Nothing to install.** It's one program plus a folder of module files. Copy that folder to a USB stick and it runs on any Windows PC or Mac. It also runs on Linux with Python.
 - **Works during outages.** It runs on a laptop on battery, and with `--host 0.0.0.0` other people's phones on the same Wi-Fi hotspot can use it too.
 
 ## How it works: no AI inside
@@ -43,12 +43,20 @@ It's fast because the work is done ahead of time ("pre-baked"):
 1. Download **`Lantern.exe`** from the [latest release](../../releases/latest).
 2. Put it in a folder of its own (for example `Documents\Lantern`) and double-click it.
    Windows may warn that the app is unrecognised, because it isn't code-signed. Click **More info → Run anyway**.
-3. Your browser opens Lantern. Click **Get modules → Install all**. That's about 1.2 MB, and each module is a single `.lkm` file saved in a `modules` folder next to the exe.
+3. Your browser opens Lantern. Click **Get modules → Install all**. That's about 5 MB, and each module is a single `.lkm` file saved in a `modules` folder next to the exe.
 4. That's it. From now on everything works offline. To stop Lantern, close its console window.
 
 To put it on another computer without internet, copy the folder (exe plus `modules`) to a USB stick.
 
-## Linux, macOS, or Windows with Python
+## Get started (Mac)
+
+1. Download the Mac zip from the [latest release](../../releases/latest): **`Lantern-mac-apple-silicon.zip`** for M1/M2/M3/M4 Macs, or **`Lantern-mac-intel.zip`** for older Intel Macs. (Not sure? Apple menu → **About This Mac**: "Chip: Apple M…" means Apple Silicon.)
+2. Double-click the zip to unzip it, and move the **Lantern** folder somewhere permanent, such as Documents.
+3. Open the folder and double-click **Lantern**. A Terminal window opens and Lantern opens in your browser.
+   The first time, macOS says it can't verify Lantern, because the app isn't signed by Apple. Click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to Lantern, then double-click Lantern again.
+4. Click **Get modules → Install all** (about 5 MB, once). From then on everything works offline. To stop Lantern, close its Terminal window.
+
+## Linux, or any computer with Python
 
 Download `Lantern-<version>-source.zip` from the release and unzip it. Then run `sh start.sh` (Linux and macOS) or double-click `start.bat` (Windows). The only requirement is Python 3.9 or newer; Lantern uses only the standard library.
 
@@ -132,6 +140,8 @@ PDF import uses poppler's `pdftotext` if it's installed (it ships with Git for W
 python release.py              # modules, catalog.json (with SHA-256), Lantern.exe (PyInstaller), source zip -> dist/
 python release.py --publish    # also creates the GitHub release with gh
 ```
+
+Publishing a release starts the **Mac build** GitHub Action (`.github/workflows/mac.yml`). It builds Lantern on Apple Silicon and Intel Macs, tests each build against the release's own modules, and attaches `Lantern-mac-apple-silicon.zip` and `Lantern-mac-intel.zip` to the release. To add Mac builds to an existing release, run the action by hand with the release's tag.
 
 The app's Modules page reads `catalog.json` from the latest release. It checks each download's checksum before installing it. Set `LANTERN_REPO=owner/name` or `LANTERN_CATALOG=<url>` to point Lantern at another catalog.
 
