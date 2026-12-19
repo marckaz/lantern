@@ -333,7 +333,7 @@ async function modulesView() {
   view.innerHTML = `
     <section class="hero"><h1>Modules</h1><p>Each module is a single file in your modules folder. Download them once while online; they then work offline for good.</p></section>
     ${c.online ? "" : `<div class="caution" style="margin-top:16px">${esc(c.error)}</div>`}
-    ${missing.length > 1 ? `<div class="tools"><button class="primary" id="installAll">Install all (${missing.length}, ${mb(missing.reduce((n, m) => n + m.size, 0))})</button></div>` : ""}
+    ${missing.length > 1 ? `<div class="tools"><button class="primary" id="installAll">${missing.every(m => m.update) ? "Update all" : missing.some(m => m.update) ? "Install and update all" : "Install all"} (${missing.length}, ${mb(missing.reduce((n, m) => n + m.size, 0))})</button></div>` : ""}
     <div class="results" style="margin-top:16px">${avail.map(row).join("")}
       ${localOnly.map(m => row({ ...m, installed_version: m.version, update: false, size: m.size })).join("")}</div>
     <p class="note" style="margin-top:18px">Modules folder: <code>${esc(c.folder)}</code>. You can also copy <code>.lkm</code> files there by hand, for example from a USB stick, then reload this page.</p>
