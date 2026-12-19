@@ -6,26 +6,24 @@ Run:  python server.py [--port 8787] [--host 127.0.0.1] [--no-browser]
 Loads every module in ./modules (*.lkm) and every raster map in ./maps (*.mbtiles),
 then serves the app at http://127.0.0.1:8787. Uses only the Python standard library.
 
-Optional local AI: if Ollama (https://ollama.com) is running, the Ask tab answers
-questions using only passages from the loaded modules. Set LANTERN_MODEL to pick a model
-and OLLAMA_HOST to point somewhere other than http://127.0.0.1:11434.
+There is no AI or language model: search and Ask are lookups in pre-built indexes.
 """
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
 import threading
-import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 FROZEN = getattr(sys, "frozen", False)
 ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 WEB = Path(getattr(sys, "_MEIPASS", ROOT)) / "web"
@@ -33,9 +31,8 @@ MODULES = ROOT / "modules"
 MAPS = ROOT / "maps"
 REPO = os.environ.get("LANTERN_REPO", "marckaz/lantern")
 CATALOG_URL = os.environ.get("LANTERN_CATALOG", f"https://github.com/{REPO}/releases/latest/download/catalog.json")
-OLLAMA = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 GRADE_RANK = {"A": 0, "B": 1, "C": 2}
-STOP = set("a an and are as at be by can do does for from how i in is it my of on or should the to what when where which who why will with you your".split())
+STOP = set("a about all also an and any anything are as at be best by can could do does for from get give how i if in is it just know me much my need of on or please really should so someone something tell that the there these this those to use using very want way what when where which who why will with without would you your".split())
 WIKILINK = re.compile(r"\[\[([a-z0-9][a-z0-9\-]*)(?:\|[^\]]*)?\]\]")
 
 
@@ -117,8 +114,12 @@ class Library:
             toks = re.findall(r"\w+", q.lower())[:6]
         # Search each word as typed and also a shorter prefix, so "purify" also finds "purification"
         # (the index stores Porter stems, and the two words stem differently).
+        # Short words match only themselves (the index stems plurals), so "arm" doesn't also find "army".
         terms = []
         for t in toks:
+            if len(t) <= 4:
+                terms.append(f'"{t}"')
+                continue
             terms.append(f'"{t}"*')
             short = t[:max(4, len(t) - 2)]
             if short != t:
@@ -156,16 +157,34 @@ class Library:
                     score *= 0.75            # checklists mention many topics in passing
                 hits.append({**art, "heading": r["heading"], "text": r["text"], "score": score,
                              "_rowid": r["rowid"], "_mid": mid})
-        # Boost passages and articles that contain more of the question's words.
+        # Boost passages and articles that contain more of the question's words, weighting each word
+        # by how rare it is among the matches: in "how to treat a burn", "burn" matters more than "treat".
         toks = [t for t in re.findall(r"\w+", q.lower()) if t not in STOP and len(t) > 2]
-        pats = [(t, " " + t[:max(4, len(t) - 2)]) for t in toks]      # word-start prefix checks
+        # Word-start prefix checks (fast substring tests); short words must match whole, plural allowed,
+        # so "arm" doesn't match "army".
+        def matcher(t):
+            if len(t) > 4:
+                pre = " " + t[:max(4, len(t) - 2)]
+                return lambda hay: pre in hay
+            rx = re.compile(r"\b" + re.escape(t) + r"(?:s|es)?\b")
+            return lambda hay: t in hay and rx.search(hay) is not None
+        pats = [(t, matcher(t)) for t in toks]
         for h in hits:
             hay = f" {h['title']} {h['heading']} {h['text']} {' '.join(h['tags'])}".lower()
-            h["matched"] = {t for t, pre in pats if pre in hay}
-            h["coverage"] = len(h["matched"])
-        n = max(1, len(toks))
+            h["matched"] = {t for t, has in pats if has(hay)}
+        weight = {t: math.log(1 + (len(hits) + 1) / (sum(1 for h in hits if t in h["matched"]) + 1))
+                  for t, _ in pats}
+        total = sum(weight.values()) or 1.0
+        for h in hits:
+            h["coverage"] = sum(weight[t] for t in h["matched"]) / total
+            # An article whose title or tags name the question's words is about that topic,
+            # not just mentioning it: "fire without matches" should find Making Fire, not regex matches.
+            title = " " + re.sub(r"\W+", " ", h["title"].lower())
+            tags = " " + re.sub(r"\W+", " ", " ".join(h["tags"]).lower())
+            h["boost"] = (1 + 1.2 * sum(weight[t] for t, has in pats if has(title)) / total
+                          + 0.6 * sum(weight[t] for t, has in pats if has(tags)) / total)
         # bm25 is negative (lower is better); covering more of the question's words matters most.
-        rank = lambda h: h["score"] * (0.1 + (h["coverage"] / n) ** 1.5)
+        rank = lambda h: h["score"] * (0.1 + h["coverage"] ** 1.5) * h["boost"]
         hits.sort(key=rank)
         if per_article:
             # Score whole articles: best chunk plus a share of every other matching chunk,
@@ -179,9 +198,11 @@ class Library:
                     extra[h["id"]] = extra.get(h["id"], 0.0) + h["score"]
             for aid, h in best.items():
                 h["score"] = h["score"] + max(0.35 * extra.get(aid, 0.0), h["score"])  # capped at 2x the best passage
-                h["coverage"] = len(words[aid])        # words matched anywhere in the article
+                h["coverage"] = sum(weight[t] for t in words[aid]) / total   # words matched anywhere in the article
             hits = sorted(best.values(), key=rank)
         hits = hits[:limit]
+        for h in hits:
+            h.pop("boost", None)
         # Highlighted snippets only for the results we return (snippet() is the slow part).
         for h in hits:
             try:
@@ -256,79 +277,24 @@ class Library:
         return (row[0], m["info"]["format"]) if row else None
 
 
-# ---------- optional local AI via Ollama ----------
-def ollama_models():
-    try:
-        with urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=1.5) as r:
-            models = json.load(r).get("models", [])
-        # Cloud-hosted models would send questions off this machine: never offer them.
-        return [m["name"] for m in models
-                if not m.get("remote_host") and "cloud" not in m["name"].split(":")[-1]]
-    except Exception:
-        return None
+# ---------- ask: the best matching passages, straight from the index ----------
+def passage_text(h):
+    """A passage as the reader should see it: the builder puts the article's summary and tags in
+    front of its first passage so they are searchable; take them off again for display."""
+    text = h["text"]
+    lead = f"{h.get('summary', '')} {', '.join(h['tags'])} ".lstrip()
+    if h.get("summary") and text.startswith(lead):
+        text = text[len(lead):]
+    return text
 
 
-def pick_model(models, wanted=None):
-    if wanted and wanted in models:
-        return wanted
-    env = os.environ.get("LANTERN_MODEL")
-    if env and env in models:
-        return env
-    for pref in ("llama3", "qwen", "gemma", "mistral", "phi"):
-        for m in models:
-            if m.startswith(pref):
-                return m
-    return models[0] if models else None
-
-
-SYSTEM_PROMPT = """You are the answer engine for Lantern, an offline field library.
-Answer ONLY from the numbered passages provided. Cite passages like [1] or [2][3] after each claim.
-If the passages do not contain the answer, say so plainly. Do not use outside knowledge.
-Each passage shows an evidence grade: A = official or consensus guidance, B = established practice,
-C = traditional or anecdotal. Prefer A and B. When you use a C passage, say that the evidence is weak.
-For medical, electrical or chemical hazards, keep every safety warning from the passages and say
-when professional help or emergency services are needed. Be concise and practical: steps beat essays.
-Write plain text with simple numbered or dashed lists. Do not use LaTeX, dollar-sign math or tables;
-write formulas plainly, for example R = (Vs - Vf) / I."""
-
-
-def ask(lib, question, model=None, grade="C"):
-    hits = lib.search(question, grade=grade, limit=6, per_article=False)
+def ask(lib, question, grade="C"):
+    hits = lib.search(question, grade=grade, limit=6)   # best passage of each of the top articles
     sources = [{"n": i + 1, "id": h["id"], "title": h["title"], "heading": h["heading"],
-                "grade": h["grade"], "module": h["module"], "status": h["status"], "text": h["text"][:1400]}
+                "grade": h["grade"], "module": h["module"], "status": h["status"],
+                "text": passage_text(h)[:1400]}
                for i, h in enumerate(hits)]
-    models = ollama_models()
-    if not models:
-        return {"ai": False, "answer": None, "sources": sources,
-                "note": "Local AI is off. Showing the most relevant passages instead."}
-    use = pick_model(models, model)
-    context = "\n\n".join(
-        f"[{s['n']}] (grade {s['grade']}{', imported, unreviewed' if s['status'] == 'imported' else ''}) {s['title']}{' / ' + s['heading'] if s['heading'] else ''}\n{s['text']}"
-        for s in sources) or "(no passages found)"
-    payload = {
-        "model": use, "stream": False, "think": False, "options": {"temperature": 0.2},
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                     {"role": "user", "content": f"Passages:\n{context}\n\nQuestion: {question}"}],
-    }
-
-    def call(p):
-        req = urllib.request.Request(f"{OLLAMA}/api/chat", data=json.dumps(p).encode(),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            return json.load(r)["message"]["content"]
-
-    try:
-        try:
-            answer = call(payload)
-        except urllib.error.HTTPError as exc:
-            if exc.code != 400:
-                raise
-            payload.pop("think")  # older Ollama or a model without thinking support
-            answer = call(payload)
-        answer = re.sub(r"<think>.*?</think>\s*", "", answer, flags=re.S).strip()
-        return {"ai": True, "model": use, "answer": answer, "sources": sources}
-    except Exception as exc:
-        return {"ai": False, "answer": None, "sources": sources, "note": f"Local AI failed: {exc}"}
+    return {"sources": sources}
 
 
 # ---------- module catalog (download modules from the GitHub release) ----------
@@ -492,10 +458,6 @@ class Handler(BaseHTTPRequestHandler):
                 if not t:
                     return self.send(404, b"", "text/plain")
                 return self.send(200, t[0], TILE_TYPES.get(t[1], "application/octet-stream"), cache=True)
-            if route == "ai":
-                models = ollama_models()
-                return self.send(200, {"available": bool(models), "models": models or [],
-                                       "default": pick_model(models) if models else None, "host": OLLAMA})
             if route == "catalog":
                 return self.send(200, catalog_view())
             if route == "version":
@@ -536,7 +498,7 @@ class Handler(BaseHTTPRequestHandler):
         q = str(body.get("q", "")).strip()[:1000]
         if not q:
             return self.send(400, {"error": "empty question"})
-        return self.send(200, ask(LIB, q, body.get("model"), body.get("grade", "C")))
+        return self.send(200, ask(LIB, q, body.get("grade", "C")))
 
     def static(self, path):
         rel = "index.html" if path in ("", "/") else path.lstrip("/")

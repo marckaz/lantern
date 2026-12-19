@@ -1,7 +1,7 @@
 **Lantern is an offline search engine for practical knowledge.** It runs on your own computer, opens in your browser, and works with no internet at all.
 
-- **Instant:** searching all 533 articles takes about 10 milliseconds, because the search index and the network of linked articles are built ahead of time.
-- **No AI in search or answers:** there's no language model inside, and nothing is generated while you use it. Every answer is stored text, shown exactly as written, with its sources. An optional local AI for the Ask box is available only if you install Ollama yourself.
+- **Instant:** searching all 533 articles takes about 12 milliseconds and an Ask answer about 6, because the search index and the network of linked articles are built ahead of time.
+- **No AI in search or answers:** there's no language model inside, and nothing is generated while you use it. Every answer is stored text, shown exactly as written, with its sources.
 - **Fully offline:** download the modules once and it never needs the internet again. No accounts, no tracking, and nothing leaves your computer.
 
 ### Install (Windows)
@@ -11,13 +11,15 @@
 
 Already using Lantern? Replace your old Lantern.exe with this one. Your installed modules keep working; open **Modules** if any show **Update**.
 
-On Linux or macOS, or on Windows with Python 3.9+, download **Lantern-0.2.1-source.zip** and run `start.sh` or `start.bat`.
+On Linux or macOS, or on Windows with Python 3.9+, download **Lantern-0.2.2-source.zip** and run `start.sh` or `start.bat`.
 
-### New in 0.2.1
-- **A medical notice in the app:** a short one-time notice on first launch, and a "Not medical advice" banner on every first aid and survival-medicine article. The banner says whether the article has been reviewed and where its text comes from.
-- **A new About page**, linked from the footer, with the full notice, evidence grades, privacy and copyright.
-- **Modules page:** the button now says "Update all" when you're updating rather than installing.
-- **Fix:** page titles now reset correctly when you move between pages.
+### New in 0.2.2
+- **Ask no longer uses AI at all.** The optional local AI (Ollama) has been removed. Ask now looks your question up in the library's index and shows the best matching passage in full, with its source, evidence grade and a link to the article, then the next-best passages. Answers appear in milliseconds on any computer.
+- **Better answers to questions.** Ranking now weighs the important words in a question more than generic ones ("burn" matters more than "treat"), prefers articles whose title or topics match, ignores filler words like "need" or "without", and no longer matches "arm" inside "army". Searches are also faster.
+
+### From 0.2.1
+- A one-time medical notice on first launch, and a "Not medical advice" banner on every first aid and survival-medicine article.
+- An About page, linked from the footer.
 
 The modules are the same as in 0.2.0: 533 articles across six modules.
 

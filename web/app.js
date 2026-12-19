@@ -3,7 +3,7 @@
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const view = $("#view");
-const state = { modules: [], maps: [], byId: {}, ai: null };
+const state = { modules: [], maps: [], byId: {} };
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const api = async (path, opts) => {
@@ -23,7 +23,7 @@ const NOTICE_HTML = `
   <ul>
     <li><strong>Original articles</strong> are checked against the sources cited at the bottom of each one. The medical articles have <strong>not yet been reviewed by a clinician</strong>.</li>
     <li><strong>Imported articles</strong> (labelled "imported · unreviewed") are copied word for word from US government documents. The US Army first aid manual is written for military settings.</li>
-    <li>There is no AI in search or answers: nothing is generated while you use Lantern. The optional Ask feature uses a local AI only if you install one yourself, and only quotes the library.</li>
+    <li>There is no AI in Lantern: nothing is generated while you use it. Search and Ask show stored text from the library, exactly as written.</li>
   </ul>
   <p>Use your judgement, check the cited sources, and get trained in first aid if you can.</p>`;
 const isMedical = a => a.module === "first-aid" ||
@@ -182,7 +182,7 @@ function home() {
   view.innerHTML = `
     <section class="hero">
       <h1>Know what to do when it counts.</h1>
-      <p>An offline library of ${total} vetted articles in ${state.modules.length} modules. Every article is graded by how strong its evidence is and cites its sources. Search it, print the checklists, map your rally points, and ask a local AI if you have one.</p>
+      <p>An offline library of ${total} vetted articles in ${state.modules.length} modules. Every article is graded by how strong its evidence is and cites its sources. Search it, ask it questions, print the checklists and map your rally points.</p>
     </section>
     <div class="quick">${quick.map(([q, label, urgent]) => `<a class="${urgent ? "urgent" : ""}" href="#/search?q=${encodeURIComponent(q)}">${esc(label)}</a>`).join("")}</div>
     <h2 class="sec">Modules</h2>
@@ -215,7 +215,7 @@ async function search(params) {
         <div class="where">${modTag(r.module)}${r.heading ? " › " + esc(r.heading) : ""}</div>
         <div class="sum">${esc(r.summary)}</div>
         <div class="s">${snippet(r.snippet)}</div>
-      </a>`).join("") || `<p class="empty">Nothing matched. Try fewer or simpler words, or <a href="#/ask?q=${encodeURIComponent(q)}">ask the local AI</a>.</p>`}
+      </a>`).join("") || `<p class="empty">Nothing matched. Try fewer or simpler words, or <a href="#/ask?q=${encodeURIComponent(q)}">ask it as a question</a>.</p>`}
     </div>`;
 }
 
@@ -583,53 +583,55 @@ function mapView() {
 }
 
 /* ---------------- ask (shared by the Ask tab and the ask bar on every page) ---------------- */
-// Small models often answer in LaTeX despite instructions: turn it into plain text.
-const delatex = s => s
-  .replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\(?:mathrm|mathbf)\{([^}]*)\}/g, "$1")
-  .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1) / ($2)")
-  .replace(/\\div/g, "÷").replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\approx/g, "≈")
-  .replace(/\\Omega/g, "Ω").replace(/\\mu/g, "µ").replace(/\\pm/g, "±").replace(/\\(?:le|leq)\b/g, "≤").replace(/\\(?:ge|geq)\b/g, "≥")
-  .replace(/_\{([^}]*)\}/g, "_$1").replace(/\^\{([^}]*)\}/g, "^$1")
-  .replace(/\\[,;: ]/g, " ").replace(/\\\\/g, "").replace(/\$\$?/g, "");
-
+// No AI: Ask looks the question up in the pre-built index and shows the best passage in full,
+// followed by the next-best passages. Everything shown is stored text from the library.
 let askSeq = 0;
-async function runAsk(question, out, model, compact = false) {
+async function runAsk(question, out, compact = false) {
   if (!question) return;
   const seq = ++askSeq;
-  out.innerHTML = `<p class="note" style="margin-top:10px"><span class="spin"></span> ${state.ai?.available ? "Thinking… a CPU-only model can take up to a minute." : "Searching…"}</p>`;
+  out.innerHTML = `<p class="note" style="margin-top:10px"><span class="spin"></span> Searching…</p>`;
   let r;
+  const t0 = performance.now();
   try {
     r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q: question, model, grade: $("#fGrade").value }) });
+      body: JSON.stringify({ q: question, grade: $("#fGrade").value }) });
   } catch (e) {
     out.innerHTML = `<div class="caution">Could not get an answer: ${esc(e.message)}</div>`;
     return;
   }
   if (seq !== askSeq) return;   // a newer question was asked meanwhile
-  const answer = r.answer ? esc(delatex(r.answer))
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\[(\d+)\]/g, (m, n) => { const s = r.sources[n - 1]; return s ? `<a class="cite" href="#/a/${esc(s.id)}" title="${esc(s.title)}">[${n}]</a>` : m; }) : "";
-  const passages = compact ? r.sources.slice(0, answer ? 4 : 5) : r.sources;
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  const [best, ...rest] = r.sources;
+  if (!best) {
+    out.innerHTML = `<p class="note" style="margin-top:10px">Nothing in the library matched that. Try fewer or simpler words, or <a href="#/search?q=${encodeURIComponent(question)}">search instead</a>.</p>`;
+    return;
+  }
+  const more = compact ? rest.slice(0, 3) : rest;
+  const cut = compact ? 900 : 1400;
   out.innerHTML = `
-    ${answer ? `<div class="answer">${answer}</div><p class="note">Answered by ${esc(r.model)} from the passages below. Check the cited articles before acting.</p>` : `<p class="note" style="margin-top:10px">${esc(r.note || "")}</p>`}
-    <h2 class="sec">${r.sources.length ? (answer ? "Passages used" : "Most relevant passages") : "No matching passages"}</h2>
-    ${passages.map(s => `<a class="passage hit" href="#/a/${esc(s.id)}">
-      <div class="t">[${s.n}] ${grade(s.grade)} ${esc(s.title)}${s.heading ? " › " + esc(s.heading) : ""} ${impPill(s)}</div>
-      <div class="where">${modTag(s.module)}</div><p>${esc(s.text.slice(0, compact ? 220 : 360))}${s.text.length > (compact ? 220 : 360) ? "…" : ""}</p></a>`).join("")}`;
+    <div class="answer best">
+      <div class="t">${grade(best.grade)} <a href="#/a/${esc(best.id)}">${esc(best.title)}${best.heading ? " › " + esc(best.heading) : ""}</a> ${impPill(best)}</div>
+      <div class="where">${modTag(best.module)}</div>
+      <p>${esc(best.text.slice(0, cut))}${best.text.length > cut ? "…" : ""}</p>
+      <p class="note"><a href="#/a/${esc(best.id)}">Read the full article →</a></p>
+    </div>
+    <p class="note">Best match from your library, found in ${ms} ms. Check the article before acting.</p>
+    ${more.length ? `<h2 class="sec">Also relevant</h2>` : ""}
+    ${more.map(s => `<a class="passage hit" href="#/a/${esc(s.id)}">
+      <div class="t">${grade(s.grade)} ${esc(s.title)}${s.heading ? " › " + esc(s.heading) : ""} ${impPill(s)}</div>
+      <div class="where">${modTag(s.module)}</div><p>${esc(s.text.slice(0, compact ? 200 : 360))}${s.text.length > (compact ? 200 : 360) ? "…" : ""}</p></a>`).join("")}`;
 }
 
 function wireAskBar() {
   const panel = $("#askPanel"), out = $("#askPanelOut"), input = $("#askBarQ");
-  input.placeholder = state.ai?.available
-    ? "Ask anything: how do I purify water without bleach?"
-    : "Ask a question: you'll get the most relevant passages";
+  input.placeholder = "Ask anything: how do I purify water without bleach?";
   $("#askBar").onsubmit = e => {
     e.preventDefault();
     const q = input.value.trim();
     if (!q) return;
     panel.hidden = false;
     $("#askPanelFull").href = `#/ask?q=${encodeURIComponent(q)}`;
-    runAsk(q, out, undefined, true);
+    runAsk(q, out, true);
   };
   const close = () => { panel.hidden = true; };
   $("#askPanelClose").onclick = close;
@@ -637,20 +639,17 @@ function wireAskBar() {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) close(); });
 }
 
-/* ---------------- ask (local AI) ---------------- */
+/* ---------------- ask page ---------------- */
 async function askView(params) {
   const q = params.get("q") || "";
-  const ai = state.ai;
   view.innerHTML = `
     <section class="ask">
       <div class="hero"><h1>Ask the library</h1>
-      <p>${ai?.available ? `Local AI is on (${esc(ai.default)}). It answers <em>only</em> from passages in your modules and cites them. Nothing leaves this computer.` :
-        `Local AI is off, so you'll get the most relevant passages instead of a written answer. To turn it on, install <strong>Ollama</strong>, run <code>ollama pull llama3.2:3b</code> (about 2 GB, runs on a CPU), then reload this page.`}</p></div>
+      <p>Type a question in plain words. Lantern looks it up in the library's index and shows the best matching passage straight away, with its source and evidence grade. There's no AI: everything you see is stored text from your modules, and nothing leaves this computer.</p></div>
       <form id="askForm" style="margin-top:14px">
         <textarea id="askQ" placeholder="e.g. My neighbour's arm is bleeding heavily and won't stop. What do I do?">${esc(q)}</textarea>
         <div class="tools">
           <button class="primary" type="submit">Ask</button>
-          ${ai?.available && ai.models.length > 1 ? `<select id="askModel">${ai.models.map(m => `<option ${m === ai.default ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>` : ""}
           <span class="note" style="align-self:center">Life-threatening emergency? Call your local emergency number first.</span>
         </div>
       </form>
@@ -658,7 +657,7 @@ async function askView(params) {
     </section>`;
   $("#askForm").onsubmit = e => {
     e.preventDefault();
-    runAsk($("#askQ").value.trim(), $("#askOut"), $("#askModel")?.value);
+    runAsk($("#askQ").value.trim(), $("#askOut"));
   };
   if (q) $("#askForm").requestSubmit();
 }
@@ -700,9 +699,6 @@ async function boot() {
   const refilter = () => { localStorage.setItem("lantern.grade", $("#fGrade").value); if (location.hash.startsWith("#/search")) router(); };
   $("#fGrade").onchange = refilter; $("#fModule").onchange = refilter;
   window.addEventListener("hashchange", router);
-  state.ai = await api("/api/ai").catch(() => ({ available: false, models: [] }));
-  $("#aiDot").classList.toggle("on", state.ai.available);
-  $("#aiDot").title = state.ai.available ? `Local AI on: ${state.ai.default}` : "Local AI off";
   wireAskBar();
   router();
   firstLaunchNotice();

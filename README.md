@@ -2,16 +2,15 @@
 
 **Lantern is an offline search engine for practical knowledge.** Type a question and get answers from a library of first aid, survival, food, repair and power, electronics and coding. It all runs on your own computer, opens in your web browser, and keeps working with no internet at all. It needs no account, sends no telemetry, and makes no network calls except when you choose to download modules.
 
-**Every article is graded by evidence and cites its sources.** It also has printable checklists, diagrams, an offline map for your rally points, and an optional local AI that answers only from the library.
+**Every article is graded by evidence and cites its sources.** It also has printable checklists, diagrams, an offline map for your rally points, and an Ask box on every page that finds the best passage for a plain-English question.
 
 ### Instant answers
 
 | You do this | Lantern responds in |
 |---|---|
-| Search the whole library (533 articles) | **about 10 milliseconds** (the slowest of 100 test searches took 16 ms) |
+| Search the whole library (533 articles) | **about 12 milliseconds** for a full page of 40 results |
 | Open an article with its knowledge map | **about 2 milliseconds** |
-| Ask a question (default, no AI) | **milliseconds**: you get the best matching passages straight away |
-| Ask with the optional local AI turned on | about 2–3 seconds on a normal PC, longer on old hardware |
+| Ask a question in plain words | **about 6 milliseconds** for the best passage plus five more |
 
 Measured on an ordinary Windows desktop with all 6 modules installed. A blink takes about 100 ms, so results appear faster than you can blink.
 
@@ -37,7 +36,7 @@ It's fast because the work is done ahead of time ("pre-baked"):
 - **A search index.** When a module is built, every section of every article is broken into words and stored in a full-text index (SQLite FTS5). Searching is an index lookup, like the index at the back of a book, not a computer reading everything again. Results are ranked by how well the words match and how many of your words appear.
 - **Evidence grades, sources and checklists** are plain stored data that is shown exactly as written.
 
-**The one optional exception is "Ask with local AI".** If you install Ollama yourself, the Ask box first does the same index lookup to find the best passages in your library. It then hands only those passages to a model running on your own computer, which writes a short answer that cites them. Without Ollama, which is the default, Ask doesn't use AI at all. It shows you the most relevant passages from the library. Lantern never sends anything to an online AI service.
+**Ask works the same way.** When you type a question, Lantern drops the filler words, looks the rest up in the same index, and shows the best matching passage in full, with its article, source and evidence grade, followed by the next-best passages. No AI writes or rewrites anything, so you always see the library's own words.
 
 ## Get started (Windows)
 
@@ -75,12 +74,6 @@ Options: `--port 8787`, `--no-browser`, and `--host 0.0.0.0` to share Lantern wi
 You can filter search by grade. Articles imported automatically from source documents carry an **"imported · unreviewed"** label until a person checks them.
 
 > **Medical disclaimer.** Lantern is general reference information, not medical advice, and not a substitute for training or professional care. In an emergency, call your local emergency number first. The original medical articles follow current published guidance but have not yet been reviewed by a clinician. The imported US Army first aid manual is written for military settings.
-
-## Optional local AI
-
-Install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b` (or any model you like), and reload Lantern. The dot next to **Ask** turns green.
-
-The model is told to answer only from passages it retrieves from your modules, to cite them, to prefer A and B evidence, and to keep safety warnings. Cloud-hosted Ollama models are never used. `LANTERN_MODEL` picks the model, and `OLLAMA_HOST` points Lantern at another Ollama server.
 
 ## Offline maps (optional)
 
@@ -144,7 +137,7 @@ The app's Modules page reads `catalog.json` from the latest release. It checks e
 
 ## API (for scripts and agents)
 
-`GET /api/modules`, `/api/search?q=&module=&grade=&kind=`, `/api/article/<id>`, `/api/graph/<id>`, `/api/browse?module=&kind=`, `/api/catalog`, `/api/tiles/<map>/<z>/<x>/<y>` and `/api/ai`.
+`GET /api/modules`, `/api/search?q=&module=&grade=&kind=`, `/api/article/<id>`, `/api/graph/<id>`, `/api/browse?module=&kind=`, `/api/catalog` and `/api/tiles/<map>/<z>/<x>/<y>`.
 
 `POST /api/ask {"q": "..."}` and `/api/install`, `/api/remove {"id": "..."}`. POST requests need a JSON content type, and requests from other web origins are refused. Lantern listens only on 127.0.0.1 unless you choose otherwise.
 
