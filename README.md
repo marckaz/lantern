@@ -24,7 +24,12 @@ Measured on an ordinary Windows desktop with all 6 modules installed. A blink ta
 
 ## How it works: no AI inside
 
-**Lantern is not an AI and has no language model in it.** Everything it shows you is text that people wrote or that was taken word for word from a source document. Nothing is generated, guessed or paraphrased. It works the same way on a ten-year-old laptop with no internet and no GPU.
+**Lantern has no language model in it, and nothing is generated while you use it.** Every answer is stored text, shown exactly as it was written. It works the same way on a ten-year-old laptop with no internet and no GPU.
+
+Where the text comes from:
+
+- **Original articles (77)** were written for Lantern and checked against the sources listed at the bottom of each article. The medical ones have **not yet been reviewed** by a clinician.
+- **Imported articles (456)** are copied word for word from US government documents (US Army manuals and FEMA), with page numbers. They are labelled "imported · unreviewed" until a person has checked the conversion.
 
 It's fast because the work is done ahead of time ("pre-baked"):
 
@@ -69,7 +74,7 @@ Options: `--port 8787`, `--no-browser`, and `--host 0.0.0.0` to share Lantern wi
 
 You can filter search by grade. Articles imported automatically from source documents carry an **"imported · unreviewed"** label until a person checks them.
 
-> **Medical disclaimer.** Lantern is a reference, not a substitute for training or professional care. In an emergency, call your local emergency number first. The medical articles follow current published guidance but have not yet been reviewed by a clinician.
+> **Medical disclaimer.** Lantern is general reference information, not medical advice, and not a substitute for training or professional care. In an emergency, call your local emergency number first. The original medical articles follow current published guidance but have not yet been reviewed by a clinician. The imported US Army first aid manual is written for military settings.
 
 ## Optional local AI
 

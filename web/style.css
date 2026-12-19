@@ -63,6 +63,15 @@ button.on { background: var(--ink); color: var(--panel); }
 .askpanel .answer { margin-top: 8px; }
 body.on-ask .askbar, body.on-ask .askpanel { display: none; }
 
+/* medical notice */
+.medical-note { background: color-mix(in srgb, var(--gB) 10%, transparent); border-left: 4px solid var(--gB); padding: 9px 13px; border-radius: 6px; margin: 12px 0; font-size: 14.5px; }
+dialog.notice { max-width: 620px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--ink); padding: 20px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+dialog.notice::backdrop { background: rgba(0,0,0,.55); }
+dialog.notice h2 { margin: 0 0 8px; font-family: var(--serif); font-weight: 600; }
+dialog.notice ul, .notice-card ul { padding-left: 20px; }
+dialog.notice li, .notice-card li { margin: 6px 0; }
+.notice-card::before { background: var(--gB); }
+
 /* home */
 .hero { padding: 18px 0 8px; }
 .hero h1 { font-family: var(--serif); font-size: 34px; margin: 0 0 6px; font-weight: 600; }
@@ -184,6 +193,7 @@ aside .rel small { color: var(--muted); }
   .search select { max-width: 120px; }
 }
 @media print {
+  .medical-note { border-color: #000; background: #eee; color: #000; }
   .askbar, .askpanel,
   .top, .foot, aside, .tools, .crumbs a.btn { display: none !important; }
   body { background: #fff; color: #000; }

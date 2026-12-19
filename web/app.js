@@ -18,6 +18,16 @@ const mod = id => state.byId[id] || { title: id, color: "#888" };
 const grade = g => `<span class="g g${esc(g)}" title="${{ A: "Official / consensus guidance", B: "Established practice", C: "Traditional or anecdotal: use with care" }[g] || ""}">${esc(g)}</span>`;
 const modTag = m => `<span class="modtag" style="--c:${esc(mod(m).color)}">${esc(mod(m).title)}</span>`;
 const impPill = a => a.status === "imported" ? '<span class="pill imp" title="Imported automatically from the source document. Not yet reviewed by a person: check the original before relying on it.">imported · unreviewed</span>' : "";
+const NOTICE_HTML = `
+  <p><strong>Lantern is general reference information, not medical advice.</strong> It is not a substitute for training, a doctor or emergency services. In an emergency, call your local emergency number first.</p>
+  <ul>
+    <li><strong>Original articles</strong> are checked against the sources cited at the bottom of each one. The medical articles have <strong>not yet been reviewed by a clinician</strong>.</li>
+    <li><strong>Imported articles</strong> (labelled "imported · unreviewed") are copied word for word from US government documents. The US Army first aid manual is written for military settings.</li>
+    <li>There is no AI in search or answers: nothing is generated while you use Lantern. The optional Ask feature uses a local AI only if you install one yourself, and only quotes the library.</li>
+  </ul>
+  <p>Use your judgement, check the cited sources, and get trained in first aid if you can.</p>`;
+const isMedical = a => a.module === "first-aid" ||
+  /survival medicine|first aid|medical|casualty/i.test(`${a.title} ${(a.sources || []).join(" ")}`);
 const mb = n => n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;
 const snippet = s => esc(s).replace(/\u0002/g, "<mark>").replace(/\u0003/g, "</mark>");
 
@@ -132,6 +142,7 @@ const routes = [
   [/^#\/browse(?:\/([a-z0-9-]+))?$/, m => browse(m[1])],
   [/^#\/checklists$/, checklists],
   [/^#\/modules$/, modulesView],
+  [/^#\/about$/, aboutView],
   [/^#\/map$/, mapView],
   [/^#\/ask(?:\?(.*))?$/, m => askView(new URLSearchParams(m[1] || ""))],
 ];
@@ -141,6 +152,7 @@ async function router() {
   if (mapState.cleanup) { mapState.cleanup(); mapState.cleanup = null; }
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("on", h.startsWith(`#/${a.dataset.tab}`)));
   document.body.classList.toggle("on-ask", h.startsWith("#/ask"));
+  document.title = "Lantern: offline field library";   // article pages set their own title
   for (const [re, fn] of routes) {
     const m = h.match(re);
     if (m) {
@@ -218,6 +230,10 @@ async function article(id) {
         ${a.status === "imported" ? '<div class="note" style="margin-top:8px">This article was imported automatically from the source below and has not been reviewed yet. Formatting may be rough; check the original document before relying on it.</div>' : ""}
         <h1>${esc(a.title)}</h1>
         ${a.summary ? `<p class="lede">${esc(a.summary)}</p>` : ""}
+        ${isMedical(a) ? `<div class="medical-note" role="note"><strong>Not medical advice.</strong> In an emergency, call your local emergency number first. ${a.status === "imported"
+          ? "This text is copied from the government source cited below"
+          + (/4-02\.11/.test(a.sources.join(" ")) ? ", which is written for military settings" : "") + ", and its conversion has not been reviewed."
+          : "This article follows the sources cited below but has not yet been reviewed by a clinician."} <a href="#/about">More</a></div>` : ""}
         ${a.caution ? `<div class="caution">⚠ ${esc(a.caution)}</div>` : ""}
         <div class="body">${html}</div>
         ${checkN ? `<div class="progress" aria-hidden="true"><div id="prog"></div></div>` : ""}
@@ -647,6 +663,31 @@ async function askView(params) {
   if (q) $("#askForm").requestSubmit();
 }
 
+/* ---------------- about + first-launch notice ---------------- */
+async function aboutView() {
+  const v = await api("/api/version").catch(() => ({}));
+  view.innerHTML = `
+    <section class="hero"><h1>About Lantern</h1>
+      <p>An offline search engine for practical knowledge${v.version ? `, version ${esc(v.version)}` : ""}.</p></section>
+    <div class="card notice-card" style="margin-top:16px">${NOTICE_HTML}</div>
+    <h2 class="sec">Evidence grades</h2>
+    <p class="note">${grade("A")} official / consensus guidance · ${grade("B")} established practice · ${grade("C")} traditional or anecdotal, always flagged.</p>
+    <h2 class="sec">Privacy</h2>
+    <p class="note">Lantern runs on this computer. It sends nothing anywhere, and only connects to the internet when you install modules from the Modules page.</p>
+    <p class="note">Copyright © 2026 marckaz. All rights reserved. Personal, non-commercial use of the official releases is permitted. Imported US government works are in the public domain.</p>`;
+}
+
+function firstLaunchNotice() {
+  if (localStorage.getItem("lantern.noticeAck") === "1") return;
+  const d = document.createElement("dialog");
+  d.className = "notice";
+  d.innerHTML = `<h2>Before you start</h2>${NOTICE_HTML}<div class="tools"><button class="primary" id="noticeOk">I understand</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#noticeOk").onclick = () => { localStorage.setItem("lantern.noticeAck", "1"); d.close(); d.remove(); };
+  d.addEventListener("cancel", e => e.preventDefault());   // must be acknowledged once
+  d.showModal();
+}
+
 /* ---------------- boot ---------------- */
 async function boot() {
   await refreshModules();
@@ -664,5 +705,6 @@ async function boot() {
   $("#aiDot").title = state.ai.available ? `Local AI on: ${state.ai.default}` : "Local AI off";
   wireAskBar();
   router();
+  firstLaunchNotice();
 }
 boot();

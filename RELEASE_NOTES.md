@@ -1,7 +1,7 @@
 **Lantern is an offline search engine for practical knowledge.** It runs on your own computer, opens in your browser, and works with no internet at all.
 
 - **Instant:** searching all 533 articles takes about 10 milliseconds, because the search index and the network of linked articles are built ahead of time.
-- **Not AI:** there's no language model inside. Everything you read was written by people or copied word for word from a cited source document. An optional local AI for the Ask box is available only if you install Ollama yourself.
+- **No AI in search or answers:** there's no language model inside, and nothing is generated while you use it. Every answer is stored text, shown exactly as written, with its sources. An optional local AI for the Ask box is available only if you install Ollama yourself.
 - **Fully offline:** download the modules once and it never needs the internet again. No accounts, no tracking, and nothing leaves your computer.
 
 ### Install (Windows)
