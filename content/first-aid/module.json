@@ -1,7 +1,7 @@
 {
   "id": "first-aid",
   "title": "First Aid & Medical",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bleeding, CPR, choking, burns, shock, heat and cold, allergic reactions, wounds and dehydration. Built on current consensus guidance.",
   "color": "#b42318",
   "order": 1

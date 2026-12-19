@@ -1,6 +1,6 @@
 # Lantern: an offline field library
 
-Lantern is a library of practical knowledge that keeps working when the internet doesn't: first aid, survival, food, repair and power, electronics and coding. It runs on your own computer and opens in your web browser. It needs no account, sends no telemetry, and makes no network calls except when you choose to download modules.
+**Lantern is an offline search engine for practical knowledge.** Type a question and get answers from a library of first aid, survival, food, repair and power, electronics and coding. It all runs on your own computer, opens in your web browser, and keeps working with no internet at all. It needs no account, sends no telemetry, and makes no network calls except when you choose to download modules.
 
 **Every article is graded by evidence and cites its sources.** It also has printable checklists, diagrams, an offline map for your rally points, and an optional local AI that answers only from the library.
 
@@ -8,12 +8,12 @@ Lantern is a library of practical knowledge that keeps working when the internet
 
 | You do this | Lantern responds in |
 |---|---|
-| Search the whole library | **about 2 milliseconds** (the slowest of 30 test searches took 12 ms) |
+| Search the whole library (533 articles) | **about 10 milliseconds** (the slowest of 100 test searches took 16 ms) |
 | Open an article with its knowledge map | **about 2 milliseconds** |
 | Ask a question (default, no AI) | **milliseconds**: you get the best matching passages straight away |
 | Ask with the optional local AI turned on | about 2–3 seconds on a normal PC, longer on old hardware |
 
-Measured on an ordinary Windows desktop with all 6 modules installed. A blink takes about 100 ms, so results show up before you've finished pressing Enter.
+Measured on an ordinary Windows desktop with all 6 modules installed. A blink takes about 100 ms, so results appear faster than you can blink.
 
 ### 100% offline
 
@@ -54,12 +54,12 @@ Options: `--port 8787`, `--no-browser`, and `--host 0.0.0.0` to share Lantern wi
 
 | Module | What's in it |
 |---|---|
-| First Aid & Medical | Severe bleeding and tourniquets, CPR, choking, recovery position, burns, shock, heat and cold, anaphylaxis, stroke and heart attack, wounds, dehydration and ORS, a home-remedies evidence check, and kit and casualty-check checklists |
-| Survival & Preparedness | Water purification and storage, survival priorities, shelter, fire, sanitation, signalling, a go-bag and a household plan, plus 34 articles imported from FEMA's *Are You Ready?* guide |
-| Food, Growing & Foraging | Food safety during outages, safe home canning, drying, emergency nutrition, high-yield gardening, safe foraging, and a two-week food supply checklist |
-| Repair, Power & Skills | Generator safety and sizing, small solar systems, jump-starting a car, radios and emergency frequencies, navigating without GPS, knots, utility shut-offs, and a power-outage checklist |
-| Electronics & Circuit Boards | Ohm's law, components, resistor codes, LED resistors, multimeters, soldering, schematics, microcontrollers, PCB design in KiCad, making boards at home, electrical safety, and a PCB review checklist |
-| Coding | Programming fundamentals, quick references for Python, JavaScript, SQL and the command line, Git, a debugging method, and a debugging checklist |
+| First Aid & Medical | 18 original articles: severe bleeding, CPR, choking, recovery position, burns, shock, heat and cold, anaphylaxis, stroke and heart attack, wounds, dehydration, fractures and sprains, seizures, low blood sugar, poisoning, a home-remedies evidence check, and kit and casualty-check checklists. Plus 219 articles imported from the US Army's 2026 first aid manual (ATP 4-02.11) |
+| Survival & Preparedness | 12 original articles: water purification and storage, survival priorities, shelter, fire, sanitation, signalling, floods, earthquakes, wildfire and smoke, a go-bag and a household plan. Plus 237 imported articles from the US Army *Survival* manual (ATP 3-50.21) and FEMA's *Are You Ready?* guide |
+| Food, Growing & Foraging | Food safety during outages, safe home canning, drying, how long stored food lasts, cooking with little fuel, sprouting, emergency nutrition, high-yield gardening, safe foraging, and a two-week food supply checklist |
+| Repair, Power & Skills | Generator safety and sizing, small solar systems, battery care, jump-starting a car, changing a tyre, basic plumbing repairs, radios and emergency frequencies, navigating without GPS, knots, utility shut-offs, and a power-outage checklist |
+| Electronics & Circuit Boards | Ohm's law, components, resistor codes, LED resistors, breadboards, transistor and MOSFET switches, power supplies and regulators, multimeters, soldering, schematics, microcontrollers, PCB design in KiCad, making boards at home, electrical safety, and a PCB review checklist |
+| Coding | Programming fundamentals, quick references for Python, JavaScript, HTML and CSS, SQL, regular expressions, JSON and CSV, and the command line, Git, a debugging method, and a debugging checklist |
 
 ## Evidence grades
 

@@ -1,7 +1,7 @@
 {
   "id": "skills",
   "title": "Repair, Power & Skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Generators and solar, jump-starting a car, radios and emergency frequencies, navigating without GPS, knots and shutting off utilities.",
   "color": "#2f5f9e",
   "order": 4

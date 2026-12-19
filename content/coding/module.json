@@ -1,7 +1,7 @@
 {
   "id": "coding",
   "title": "Coding",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Programming fundamentals, quick references for Python, JavaScript, SQL and the command line, Git, and a method for debugging anything.",
   "color": "#7a4fb0",
   "order": 6

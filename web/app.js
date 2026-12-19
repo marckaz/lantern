@@ -75,7 +75,7 @@ function markdown(md, ctx) {
       flush();
       const rows = [];
       while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
-      const cells = r => r.replace(/^\||\|\s*$/g, "").split("|").map(c => c.trim());
+      const cells = r => r.trim().replace(/^\|/, "").replace(/(?<!\\)\|\s*$/, "").split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, "|"));
       const head = cells(rows[0]);
       const body = rows.slice(/^\|[\s:|-]+\|?\s*$/.test(rows[1] || "") ? 2 : 1);
       html += `<table><thead><tr>${head.map(c => `<th>${inline(c, ctx)}</th>`).join("")}</tr></thead><tbody>` +
@@ -98,10 +98,20 @@ function markdown(md, ctx) {
       const ordered = /^\s*\d+\. /.test(line);
       const tag = ordered ? "ol" : "ul";
       html += `<${tag}>`;
-      while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]) && !/^\s*- \[[ xX]\] /.test(lines[i])) {
+      const baseIndent = line.match(/^\s*/)[0].length;
+      while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]) && !/^\s*- \[[ xX]\] /.test(lines[i])
+             && lines[i].match(/^\s*/)[0].length <= baseIndent + 1) {
         let item = lines[i++].replace(/^\s*([-*]|\d+\.) /, "");
         while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.) /.test(lines[i])) item += " " + lines[i++].trim();
-        html += `<li>${inline(item, ctx)}</li>`;
+        let sub = "";
+        while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]) && lines[i].match(/^\s*/)[0].length >= baseIndent + 2) {
+          const nested = /^\s*\d+\. /.test(lines[i]) ? "ol" : "ul";
+          sub += `<${nested}><li>${inline(lines[i++].replace(/^\s*([-*]|\d+\.) /, ""), ctx)}</li>`;
+          while (i < lines.length && /^\s*([-*]|\d+\.) /.test(lines[i]) && lines[i].match(/^\s*/)[0].length >= baseIndent + 2)
+            sub += `<li>${inline(lines[i++].replace(/^\s*([-*]|\d+\.) /, ""), ctx)}</li>`;
+          sub += `</${nested}>`;
+        }
+        html += `<li>${inline(item, ctx)}${sub}</li>`;
       }
       html += `</${tag}>`;
       continue;

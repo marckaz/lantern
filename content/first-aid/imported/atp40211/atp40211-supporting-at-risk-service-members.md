@@ -1,0 +1,17 @@
+---
+title: Supporting At-risk Service Members
+kind: article
+grade: A
+tags: army, first aid, supporting, risk, service, members, escort
+summary: Taking care of fellow Service members is a fundamental duty within the DOD, emphasizing the critical role of teamwork and the inherent value of each individual.
+status: imported
+sources:
+  - ATP 4-02.11, Casualty Response, Tactical Combat Casualty Care and First Aid (US Army, 2026), Combat and Operational Stress Control, page 230
+  - https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032717
+  - License: US federal government work; Distribution A, approved for public release
+---
+20-36. Taking care of fellow Service members is a fundamental duty within the DOD, emphasizing the critical role of teamwork and the inherent value of each individual. Essential to this dynamic is the implementation of the battle-buddy concept, particularly when addressing COSR. Vigilance, appropriate intervention, and thorough follow-through are key elements in fostering a supportive environment. 20-37. The optimal initial response to Service member stress involves the caring and observant presence of battle buddies and leaders. The DOD supports this approach through a robust framework that extends from individual Service members to the highest levels of leadership, facilitating COSC. It is imperative that Service members recognize signs of distress among their peers, seek help, and provide consistent support. 20-38. In the context of handling COSRs, the "ACE" acronym—standing for Acknowledge, Care, and Escort—serves as a concise and memorable strategy. This method is crucial for both Service members and leaders in managing stress reactions effectively:
+
+- Acknowledge: The first critical step is recognizing potential stress reactions in colleagues. This requires alertness to behavioral and emotional shifts that may suggest a Service member is struggling. Trusting one’s instincts and taking any signs of distress seriously are essential in this initial phase.
+- Care: After recognizing a colleague's distress, providing immediate support is vital. This support can include offering reassurance, listening with empathy, and creating a safe, non-judgmental environment for the individual to share their experiences. It’s important to affirm that their reactions are normal responses to the stressful situations they have encountered.
+- Escort: The final step involves guiding the affected Service member to suitable professional resources. This could mean directing them to a mental health expert, a chaplain, or another unit leader who can offer further support and advice. Ensuring the individual receives appropriate help is crucial and helps to mitigate any stigma associated with seeking mental health support. 20-39. The Acknowledge, Care, and Escort framework underscores the importance of timely intervention and the need to connect distressed Service members with suitable resources. It offers a practical guide for those who may lack extensive mental health training but are committed to assisting their colleagues. 20-40. The Acknowledge, Care, and Escort approach is a preliminary measure and does not substitute for professional mental health evaluation and treatment. Involving mental health professionals is crucial for a comprehensive assessment and care of Service members experiencing COSRs, ensuring they receive the full spectrum of necessary support.

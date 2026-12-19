@@ -21,7 +21,7 @@ Cloudy water protects germs from heat and chemicals. Let it settle, then pour th
 
 ### Boiling (most reliable)
 
-Bring water to a **rolling boil for 1 minute**. Above **2,000 m (6,500 ft)**, boil for **3 minutes**. Let it cool covered. Boiling kills bacteria, viruses and parasites. Pour it between two clean containers a few times to improve the flat taste.
+Bring water to a **rolling boil for 1 minute**. At high altitude, above **2,000 m (6,500 ft)**, boil for **3 minutes**, because water boils at a lower temperature there. Let it cool covered. Boiling kills bacteria, viruses and parasites. Pour it between two clean containers a few times to improve the flat taste.
 
 ### Household bleach
 

@@ -51,8 +51,9 @@ GENERIC_TITLES = set("""introduction overview general summary procedure procedur
 methods considerations basics discussion description notes applications other miscellaneous""".split())
 SKIP_SECTIONS = re.compile(r"^(table of )?contents$|^index$|^list of (figures|tables|illustrations)$|"
                            r"^(acronyms|abbreviations)( and (abbreviations|acronyms))?$|^distribution|^references$|"
-                           r"^summary of changes$|^this page intentionally", re.I)
-BULLET = re.compile(r"^\s*(?:[•●▪■◦○∙·\uf0b7\uf0a7\uf076]|[-–*]|o(?=\s))\s+")
+                           r"^summary of changes$|^this page intentionally|^glossary$|^source notes$|^bibliography$", re.I)
+BULLET = re.compile(r"^\s*(?:[•●▪■◦○∙·\ue000-\uf8ff]|[-–*]|o(?=\s)|z(?=\s+[A-Z0-9(\"“]))\s+")
+INLINE_BULLET = re.compile(r"\s+(?:[•●▪■\ue000-\uf8ff]|z(?=\s+[A-Z0-9(\"“]))\s+")
 CALLOUT = re.compile(r"^(WARNING|CAUTION|DANGER|NOTE)S?\b[\s:.\-–]*", re.I)
 
 
@@ -146,6 +147,23 @@ def extract(path, pages=None):
 
 
 # ---------------------------------------------------------------- cleaning
+ICON_CODE = re.compile(r"(?<![\w-])(?=[0-9bB]*\d)[0-9]*[bB][0-9]*(?![\w-])")
+
+
+def strip_icon_codes(pages):
+    """Some PDFs render section icons as short codes like 'B37' or '2b39': remove them."""
+    out = []
+    for no, text in pages:
+        lines = []
+        for l in text.splitlines():
+            c = ICON_CODE.sub("", l)
+            if l.strip() and not c.strip():
+                continue                  # the whole line was a code
+            lines.append(re.sub(r"[ \t]{2,}", " ", c).rstrip() if c != l else l)
+        out.append((no, "\n".join(lines)))
+    return out
+
+
 PAGE_NUM = re.compile(r"^\s*(?:page\s+)?(?:[0-9]{1,4}|[ivxlc]{1,6}|[A-Z]?-?\d{1,3}-\d{1,3}|[A-Z]-\d{1,3})\s*$", re.I)
 
 
@@ -157,17 +175,37 @@ def strip_running_lines(pages):
     edge = Counter()
     for _, text in pages:
         lines = [l for l in text.splitlines() if l.strip()]
-        for l in set(lines[:3] + lines[-3:]):
+        for l in set(lines[:4] + lines[-4:]):
             edge[norm(l)] += 1
-    threshold = max(3, int(len(pages) * 0.3))
+    threshold = max(4, int(len(pages) * 0.03))
     running = {k for k, v in edge.items() if v >= threshold and len(k) < 120}
-    cleaned = []
+    cleaned, opened = [], set()
     for no, text in pages:
         lines = text.splitlines()
         nonblank = [i for i, l in enumerate(lines) if l.strip()]
-        edges = set(nonblank[:3] + nonblank[-3:])
+        edges = set(nonblank[:4] + nonblank[-4:])
+
+        def chapter_opening(i):
+            # The first "Chapter 3" followed by a short title line opens the chapter; every later
+            # "Chapter 3" at a page edge is a running header.
+            m = CHAPTER.match(lines[i].strip())
+            if not m:
+                return False
+            label = f"{m.group(1).lower()} {m.group(2).lower()}"
+            nxt = next((lines[j].strip() for j in nonblank if j > i), "")
+            if label in opened or not (0 < len(nxt) <= 60 and not re.search(r"[.;,]$", nxt)
+                                       and not BULLET.match(nxt)):
+                return False
+            opened.add(label)
+            return True
+
+        protected = set()
+        for i in nonblank:
+            if i in edges and chapter_opening(i):
+                protected.add(i)
+                protected.update([j for j in nonblank if j > i][:1])  # its title line too
         keep = [l for i, l in enumerate(lines)
-                if not (i in edges and (norm(l) in running or PAGE_NUM.match(l)))]
+                if i in protected or not (i in edges and (norm(l) in running or PAGE_NUM.match(l)))]
         cleaned.append((no, "\n".join(keep)))
     return cleaned
 
@@ -192,9 +230,14 @@ def heading_level(text):
         return (1 if len(md.group(1)) == 1 else 2), md.group(2).strip()
     if len(t) > 90 or len(t) < 3 or re.search(r"[.;,]$", t) or not re.search(r"[A-Za-z]{3}", t):
         return None
+    if re.match(r"^(figure|table|exhibit)\s+[A-Z0-9]+(-\d+)?[.:]", t, re.I):
+        return None
     m = CHAPTER.match(t)
     if m:
-        return 1, m.group(3).strip()
+        rest = m.group(3).strip()
+        if CHAPTER.match(rest) or re.match(r"^(figure|table|exhibit)\s", rest, re.I):
+            return None                  # contents line ("Chapter 8 Appendix A") or a caption, not a title
+        return 1, rest
     words = t.split()
     if len(words) > 12 or re.match(r"^\d+-\d+\.", t) or re.match(r"^\(?[a-z0-9]\)", t) or t.startswith(("•", "- ")):
         return None
@@ -211,6 +254,11 @@ def heading_level(text):
             and not t.endswith(":") and not re.search(r"\d{2,}", t):
         return 2, t
     return None
+
+
+def is_caps(t):
+    letters = [c for c in t if c.isalpha()]
+    return len(letters) >= 4 and sum(c.isupper() for c in letters) / len(letters) > 0.9
 
 
 def join_lines(lines):
@@ -271,8 +319,12 @@ def blocks_from_pages(pages):
                     last["text"] = f"{tail} {text}"
                 return
         # bullets that pdftotext ran together on one line
-        if " • " in text or text.startswith("•"):
-            head, *rest = re.split(r"\s*•\s+", text)
+        if INLINE_BULLET.search(text) or BULLET.match(text):
+            head, *rest = INLINE_BULLET.split(" " + text)
+            head = BULLET.sub("", head.strip()) if BULLET.match(head.strip()) else head
+            if BULLET.match(text):
+                rest = [head] + rest
+                head = ""
             if kind == "item":
                 add_items([head] + rest, no)
                 return
@@ -313,12 +365,15 @@ def blocks_from_pages(pages):
             if (not para or prev_ended or len(prev) < 0.6 * full) and len(line) <= max(0.9 * full, 40):
                 h = heading_level(line)
                 # a heading wrapped onto two or three short lines
-                joined, take = line, 0
+                joined, take, last = line, 0, line
                 for k in (0, 1):
                     nxt = lines[i + k] if i + k < len(lines) else ""
                     if not nxt or len(joined) > 45 or len(nxt) > 45 or BULLET.match(nxt):
                         break
-                    joined = f"{joined} {nxt.rstrip('.')}"
+                    bare_chapter = (m := CHAPTER.match(last)) and not m.group(3).strip()
+                    if not bare_chapter and is_caps(nxt) != is_caps(last):
+                        break                    # "Massive Bleeding Control" + "OVERVIEW OF ..." are two headings
+                    joined, last = f"{joined} {nxt.rstrip('.')}", nxt
                     cand = heading_level(joined)
                     if cand and len(cand[1]) <= 80:
                         h, take = cand, k + 1
@@ -352,9 +407,15 @@ def sections_from_blocks(blocks):
             if b["level"] == 1:
                 if not title and i + 1 < len(blocks) and blocks[i + 1]["type"] == "heading":
                     title = blocks[i + 1]["text"]; i += 1
+                if not title:            # a bare "Chapter 4" with no title: not a real chapter start
+                    i += 1
+                    continue
                 chapter = title_case(title)
                 cur = {"title": chapter, "chapter": chapter, "blocks": []}
             else:
+                if chapter and title_case(title).lower() == chapter.lower() and cur is not None:
+                    i += 1               # the chapter's own name repeated mid-chapter (a running header)
+                    continue
                 cur = {"title": title_case(title), "chapter": chapter, "blocks": []}
             sections.append(cur)
         else:
@@ -376,14 +437,14 @@ def sections_from_blocks(blocks):
 def render(blocks):
     parts = []
     for b in blocks:
-        if b["type"] == "para" and " • " in b["text"]:
-            head, *rest = re.split(r"\s+•\s+", b["text"])
+        if b["type"] == "para" and INLINE_BULLET.search(b["text"]):
+            head, *rest = INLINE_BULLET.split(b["text"])
             parts.append(head)
             parts.append("\n".join(f"- {it}" for it in rest if it.strip()))
         elif b["type"] == "para":
             parts.append(b["text"])
         elif b["type"] == "list":
-            b = {**b, "items": [x.strip() for it in b["items"] for x in re.split(r"\s+•\s+", it) if x.strip()]}
+            b = {**b, "items": [x.strip() for it in b["items"] for x in INLINE_BULLET.split(it) if x.strip()]}
             parts.append("\n".join(it if re.match(r"^\d{1,2}\. ", it) else f"- {it}" for it in b["items"]))
         elif b["type"] == "callout":
             label = b["kind"].title()
@@ -429,9 +490,11 @@ def build_articles(sections, min_words, max_words):
         if part:
             articles.append({**s, "title": f"{s['title']} (part {n})" if n > 1 else s["title"],
                              "blocks": part, "words": words})
+    counts = Counter((a["title"] or "").lower().split(" (part")[0] for a in articles)
     for a in articles:
         t = a["title"] or a["chapter"] or "Untitled"
-        if a["chapter"] and a["chapter"] != t and (t.lower().split(" (part")[0] in GENERIC_TITLES or len(t) < 8):
+        base = t.lower().split(" (part")[0]
+        if a["chapter"] and a["chapter"] != t and (base in GENERIC_TITLES or len(t) < 8 or counts[base] > 1):
             t = f"{a['chapter']}: {t}"
         a["title"] = t[:110]
         pages = [b["page"] for b in a["blocks"] if b.get("page")]
@@ -503,7 +566,7 @@ def import_file(path, module, grade, title, prefix=None, tags="", pages=None, ur
 
     t0 = time.time()
     raw = extract(path, pages)
-    pages_clean = strip_running_lines(raw)
+    pages_clean = strip_running_lines(strip_icon_codes(raw))
     blocks = blocks_from_pages(pages_clean)
     sections = sections_from_blocks(blocks)
     articles = build_articles(sections, min_words, max_words)

@@ -1,0 +1,13 @@
+---
+title: Combat Lifesaver Role in Care Under Fire
+kind: article
+grade: A
+tags: army, first aid, combat, lifesaver, role, care, fire
+summary: In the context of CUF, the CLS assumes a role similar to individuals providing self-aid.
+status: imported
+sources:
+  - ATP 4-02.11, Casualty Response, Tactical Combat Casualty Care and First Aid (US Army, 2026), Fundamentals of Tactical Combat Casualty Care, page 47
+  - https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032717
+  - License: US federal government work; Distribution A, approved for public release
+---
+3-47. In the context of CUF, the CLS assumes a role similar to individuals providing self-aid. Their primary objective is to suppress hostile fire to minimize the risk of injury to personnel and further harm to wounded Service members. The CLS utilizes available medical equipment, which is typically limited to what the individual responder, casualty's first aid kit, or CLS bag carries. It's emphasized that the first responder and CLS should prioritize the use of the casualty's first aid kit before resorting to other resources. See Appendix A, paragraph A-7 for further discussion on the CLS bag. 3-48. Given the urgency of the situation, the sequence of actions in CUF is dictated by the tactical environment. With limited time available for casualty care amidst enemy fire, suppressing hostile fire and gaining fire superiority are prioritized to protect both personnel and casualties. This may involve personnel assisting in returning fire instead of immediately attending to casualties, especially if the casualty can still engage in combat. Wounded Service members exposed to enemy fire are directed to seek cover, perform self-aid if possible, and continue returning fire while moving to safety. 3-49. In CUF, the primary focus is on recognizing and halting massive bleeding while seeking cover to shield oneself and the casualty from hostile fire. Signs of massive bleeding, such as pulsing or steady bleeding from wounds or traumatic amputations, must be promptly addressed. The immediate application of a hasty TQ is recommended if indicated, as injuries to major veins or arteries can lead to shock or death within minutes. Extremity hemorrhage, a common cause of preventable combat death, underscores the critical role of TQs in saving lives during CUF scenarios. 3-50. Prompt application of TQs to halt life-threatening bleeding not only saves lives but also enables injured Service members to continue fighting while awaiting further medical care and evacuation. It's emphasized that all Service members with access to a first aid kit should be trained in TQ use, highlighting the importance of preparedness and training in combat lifesaving techniques.

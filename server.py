@@ -25,7 +25,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 FROZEN = getattr(sys, "frozen", False)
 ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resolve().parent
 WEB = Path(getattr(sys, "_MEIPASS", ROOT)) / "web"
@@ -115,31 +115,32 @@ class Library:
         toks = [t for t in re.findall(r"\w+", q.lower()) if t not in STOP][:12]
         if not toks:
             toks = re.findall(r"\w+", q.lower())[:6]
-        return f" {joiner} ".join(f'"{t}"*' for t in toks) if toks else None
+        # Search each word as typed and also a shorter prefix, so "purify" also finds "purification"
+        # (the index stores Porter stems, and the two words stem differently).
+        terms = []
+        for t in toks:
+            terms.append(f'"{t}"*')
+            short = t[:max(4, len(t) - 2)]
+            if short != t:
+                terms.append(f'"{short}"*')
+        return " OR ".join(terms) if terms else None
 
     def search(self, q, module=None, grade="C", kind=None, limit=40, per_article=True):
-        results = []
-        for joiner in ("AND", "OR"):
-            expr = self.fts_query(q, joiner)
-            if not expr:
-                return []
-            results = self._run_search(expr, module, grade, kind, limit, per_article, q)
-            if results:
-                break
-        return results
+        # Gather candidates that match any of the words, then rank by relevance (bm25, which already
+        # weighs rare words more) boosted by how many of the words each article covers.
+        expr = self.fts_query(q, "OR")
+        if not expr:
+            return []
+        return self._run_search(expr, module, grade, kind, limit, per_article, q)
 
     def _run_search(self, expr, module, grade, kind, limit, per_article, q=""):
         max_rank = GRADE_RANK.get((grade or "C").upper(), 2)
         hits = []
+        sql = ("SELECT rowid, article_id, heading, text, bm25(chunks, 0.0, 8.0, 3.0, 1.0) AS score "
+               "FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT 80")
         for mid, mod in self.modules.items():
             if module and module != mid:
                 continue
-            sql = (
-                "SELECT c.article_id, c.heading, c.text, "
-                "snippet(chunks, 3, char(2), char(3), ' … ', 24) AS snip, "
-                "bm25(chunks, 0.0, 8.0, 3.0, 1.0) AS score "
-                "FROM chunks c WHERE chunks MATCH ? ORDER BY score LIMIT 200"
-            )
             try:
                 rows = mod["db"].execute(sql, (expr,)).fetchall()
             except (sqlite3.OperationalError, sqlite3.ProgrammingError):
@@ -150,29 +151,47 @@ class Library:
                     continue
                 if GRADE_RANK[art["grade"]] > max_rank or (kind and art["kind"] != kind):
                     continue
-                score = r["score"] * (0.8 if art["status"] == "imported" else 1.0)  # bm25: lower is better
-                hits.append({**art, "heading": r["heading"], "snippet": r["snip"],
-                             "text": r["text"], "score": score})
-        # Passages that contain more of the question's words come first (matters when the
-        # all-words search found nothing and we fell back to any-word matching).
+                score = r["score"] * (0.7 if art["status"] == "imported" else 1.0)  # bm25: lower is better
+                if art["kind"] == "checklist" and kind != "checklist":
+                    score *= 0.75            # checklists mention many topics in passing
+                hits.append({**art, "heading": r["heading"], "text": r["text"], "score": score,
+                             "_rowid": r["rowid"], "_mid": mid})
+        # Boost passages and articles that contain more of the question's words.
         toks = [t for t in re.findall(r"\w+", q.lower()) if t not in STOP and len(t) > 2]
+        pats = [(t, " " + t[:max(4, len(t) - 2)]) for t in toks]      # word-start prefix checks
         for h in hits:
-            hay = f"{h['title']} {h['heading']} {h['text']}".lower()
-            h["coverage"] = sum(1 for t in toks if re.search(r"\b" + re.escape(t[:max(4, len(t) - 2)]), hay))
-        hits.sort(key=lambda h: (-h["coverage"], h["score"]))
+            hay = f" {h['title']} {h['heading']} {h['text']} {' '.join(h['tags'])}".lower()
+            h["matched"] = {t for t, pre in pats if pre in hay}
+            h["coverage"] = len(h["matched"])
+        n = max(1, len(toks))
+        # bm25 is negative (lower is better); covering more of the question's words matters most.
+        rank = lambda h: h["score"] * (0.1 + (h["coverage"] / n) ** 1.5)
+        hits.sort(key=rank)
         if per_article:
             # Score whole articles: best chunk plus a share of every other matching chunk,
             # so a long article that is all about the topic beats a passing mention.
-            best, extra = {}, {}
+            best, extra, words = {}, {}, {}
             for h in hits:
+                words.setdefault(h["id"], set()).update(h["matched"])
                 if h["id"] not in best:
                     best[h["id"]] = h
                 else:
                     extra[h["id"]] = extra.get(h["id"], 0.0) + h["score"]
             for aid, h in best.items():
-                h["score"] = h["score"] + 0.35 * extra.get(aid, 0.0)
-            hits = sorted(best.values(), key=lambda h: (-h["coverage"], h["score"]))
-        return hits[:limit]
+                h["score"] = h["score"] + max(0.35 * extra.get(aid, 0.0), h["score"])  # capped at 2x the best passage
+                h["coverage"] = len(words[aid])        # words matched anywhere in the article
+            hits = sorted(best.values(), key=rank)
+        hits = hits[:limit]
+        # Highlighted snippets only for the results we return (snippet() is the slow part).
+        for h in hits:
+            try:
+                row = self.modules[h["_mid"]]["db"].execute(
+                    "SELECT snippet(chunks, 3, char(2), char(3), ' … ', 24) FROM chunks "
+                    "WHERE chunks MATCH ? AND rowid = ?", (expr, h["_rowid"])).fetchone()
+                h["snippet"] = row[0] if row else h["text"][:200]
+            except (sqlite3.OperationalError, sqlite3.ProgrammingError):
+                h["snippet"] = h["text"][:200]
+        return hits
 
     # ---------- articles ----------
     def article(self, art_id):
@@ -443,7 +462,8 @@ class Handler(BaseHTTPRequestHandler):
                 q = qs.get("q", "").strip()
                 hits = LIB.search(q, qs.get("module") or None, qs.get("grade", "C"), qs.get("kind") or None) if q else []
                 for h in hits:
-                    h.pop("text", None)
+                    for k in ("text", "matched", "_rowid", "_mid"):
+                        h.pop(k, None)
                 return self.send(200, {"q": q, "results": hits})
             if route == "article" and len(parts) == 3:
                 art = LIB.article(parts[2])

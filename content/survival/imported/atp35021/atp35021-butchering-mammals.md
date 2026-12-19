@@ -1,0 +1,27 @@
+---
+title: Butchering Mammals
+kind: article
+grade: A
+tags: army, survival, butchering, mammals, membrane, skinning, backbone
+summary: Once the animal is skinned, break it down into usable-size pieces.
+status: imported
+sources:
+  - ATP 3-50.21, Survival (US Army, 2018), Food, pages 99–101
+  - https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1005316
+  - License: US federal government work; Distribution A, approved for public release
+---
+4-113. Once the animal is skinned, break it down into usable-size pieces. This will allow more options for transporting, cooking, and preserving. Butchering involves removing the muscle tissue from the skeletal structure of the animal. Trim off the connective tissue, trim off the fat (save for consumption), and cut the flesh into smaller pieces similar to what would be seen in a butcher shop. The meat can be cut into steaks, roasts, stew meat cubes, and thin slices for drying and smoking.
+
+## Skinning Mammals
+
+4-114. Once a mammal has been procured, it will need to be skinned. There are two general ways to skin a mammal—the big game method and the glove skinning method.
+
+## Big Game
+
+4-115. When the mammal is a large animal, the big game skinning method should be used. The first step in skinning is to turn the animal on its back and, with a sharp knife, cut through the skin on a straight line from the tail bone to a point under its neck as illustrated in figure 4-19 on page 4-30. In making this cut, pass around the anus and, with great care, press the skin open until the first two fingers can be inserted between the skin and the thin membrane enclosing the entrails. When the fingers can be forced forward, place the blade of the knife between the fingers, blade up, with the knife held firmly. While forcing the fingers forward, palm upward, follow with the knife blade, cutting the skin but not cutting the membrane. 4-116. If the animal is a male, cut the skin parallel to, but not touching, the penis. If the tube leading from the bladder is accidentally cut, a messy job and unclean meat will result. If the gall or urine bladders are broken, washing will help clean the meat. Otherwise, it is best not to wash the meat but to allow it to form a protective glaze. On reaching the ribs, it is no longer possible to force the fingers forward, because the skin adheres more strongly to flesh and bone. Furthermore, care is no longer necessary. The cut to point C (in figure 4-19 on page 4-30) can be quickly completed by alternately forcing the knife under the skin and lifting it. 4-117. With the central cut completed, make side cuts consisting of incisions through the skin, running from the central cut up the inside of each leg to the knee and hock joints. Make cuts around the front legs just above the knees and around the hind legs above the hocks. Make the final cross cut at point C (in figure 419), and then cut completely around the neck and in back of the ears. Once the cuts are complete, the skinning process can begin. After skinning down the animal's side as far as possible, roll the carcass on its side to skin the back. Then spread out the loose skin to prevent the meat from touching the ground and turn the animal on the skinned side. Follow the same procedure on the opposite side until the skin is free. In opening the membrane which encloses the entrails, follow the same procedure used in cutting the skin by using the fingers of one hand as a guard for the knife and separating the intestines from the membrane. This thin membrane along the ribs and sides can be cut away for a better view. 4-118. Be careful to avoid cutting the intestines or bladder. The large intestine passes through an aperture in the pelvis. Using a knife, separate this tube from the bone surrounding it. Tie a knot in the bladder tube to prevent the escape of urine. With these steps complete, the entrails can be easily disengaged from the back and removed from the carcass. After gutting is completed, it may be advisable to hang the animal.
+
+Figure 4-19. Deer skinning example
+
+> **Note:** If the animal is hot, gut the animal before skinning it.
+
+4-119. The intestines of a well-conditioned animal are covered with a lace-like layer of fat which can be lifted off and placed on nearby bushes to dry for later use. The gall bladder which is attached to the liver of some animals should be carefully removed. If it ruptures, the bile will taint anything it touches. Clean the knife if necessary. The kidneys are imbedded in the back, forward of the pelvis, and are covered with fat. Running forward from the kidneys on each side of the backbone are two long strips of chop meat or muscle called tenderloin and/or back strap. Eat this after the liver, heart, and kidneys as it is usually very tender. Edible meat can also be removed from the head, brisket, ribs, backbone, and pelvis. 4-120. Large animals should be quartered. To do this, cut down between the first and second rib and then sever the backbone with an axe or machete. Cut through the brisket of the front half and then chop lengthwise through the backbone to produce the front quarters. On the rear half, cut through the pelvic bone and lengthwise through the backbone. To make the load lighter and easier to transport, the bones can be removed with a knife. Butchering is the final step and is simplified for survival purposes. The main purpose is to cut the meat in manageable-sized portions.
