@@ -1,0 +1,60 @@
+{
+  "_note": "Documents vetted for redistribution. Download with: python import_source.py --fetch, then import with: python import_source.py --manifest. Excluded on purpose: TC 3-25.26 (2013, Distribution C restricted), OpenStax University Physics (CC BY-NC-SA, forbids LLM ingestion), Where There Is No Doctor (Hesperian permission needed for digital redistribution).",
+  "sources": [
+    {
+      "file": "fema-are-you-ready.pdf",
+      "url": "https://www.ready.gov/sites/default/files/2021-11/are-you-ready-guide.pdf",
+      "landing": "https://www.ready.gov/collection/are-you-ready",
+      "title": "FEMA, Are You Ready? An In-depth Guide to Citizen Preparedness (P-2064, 2020)",
+      "module": "survival",
+      "grade": "A",
+      "prefix": "fema-ayr",
+      "tags": "fema, preparedness",
+      "license": "US federal government work, public domain"
+    },
+    {
+      "file": "atp-3-50-21-survival.pdf",
+      "url": "https://irp.fas.org/doddir/army/atp3-50-21.pdf",
+      "landing": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1005316",
+      "title": "ATP 3-50.21, Survival (US Army, 2018)",
+      "module": "survival",
+      "grade": "A",
+      "prefix": "atp35021",
+      "tags": "army, survival",
+      "license": "US federal government work; Distribution A, approved for public release, distribution unlimited"
+    },
+    {
+      "file": "atp-4-02-11-first-aid.pdf",
+      "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN46159-ATP_4-02.11-000-WEB-1.pdf",
+      "landing": "https://armypubs.army.mil/ProductMaps/PubForm/Details.aspx?PUB_ID=1032717",
+      "title": "ATP 4-02.11, Casualty Response, Tactical Combat Casualty Care and First Aid (US Army, 2026)",
+      "module": "first-aid",
+      "grade": "A",
+      "prefix": "atp40211",
+      "tags": "army, first aid",
+      "license": "US federal government work; Distribution A, approved for public release, distribution unlimited"
+    },
+    {
+      "file": "usda-home-canning-guide1.pdf",
+      "url": "https://nchfp.uga.edu/papers/guide/GUIDE01_HomeCan_rev0715.pdf",
+      "landing": "https://nchfp.uga.edu/resources/entry/about-the-usda-guide-to-home-canning-2015-revision",
+      "title": "USDA Complete Guide to Home Canning (2015), Guide 1: Principles of Home Canning",
+      "module": "food",
+      "grade": "A",
+      "prefix": "usda-can1",
+      "tags": "usda, canning",
+      "license": "US Department of Agriculture publication (AIB 539)"
+    },
+    {
+      "file": "neets-module-01.pdf",
+      "url": "",
+      "landing": "https://archive.org/details/NEETSModules",
+      "title": "Navy Electricity and Electronics Training Series (NEETS), Module 1: Introduction to Matter, Energy, and Direct Current",
+      "module": "electronics",
+      "grade": "B",
+      "prefix": "neets01",
+      "tags": "neets, navy, dc circuits",
+      "license": "US federal government work; Distribution A"
+    }
+  ]
+}

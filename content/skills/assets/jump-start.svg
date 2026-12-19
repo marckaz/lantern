@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="600" height="260" fill="#fff"/>
+  <!-- dead car battery -->
+  <g transform="translate(40 80)">
+    <text x="0" y="-40" font-weight="700" font-size="15">DEAD car</text>
+    <rect width="150" height="80" rx="6" fill="#f4efe4" stroke="#7a5a20" stroke-width="2"/>
+    <rect x="20" y="-12" width="24" height="12" fill="#b42318"/><text x="25" y="-16" fill="#b42318" font-weight="700">+</text>
+    <rect x="106" y="-12" width="24" height="12" fill="#333"/><text x="113" y="-16" font-weight="700">−</text>
+    <text x="40" y="46">battery</text>
+    <!-- engine block -->
+    <rect x="0" y="110" width="150" height="40" rx="5" fill="#cfd6dc" stroke="#7d8890" stroke-width="2"/>
+    <text x="18" y="135">engine block (bare metal)</text>
+  </g>
+  <!-- good car battery -->
+  <g transform="translate(410 80)">
+    <text x="0" y="-40" font-weight="700" font-size="15">GOOD car</text>
+    <rect width="150" height="80" rx="6" fill="#f4efe4" stroke="#7a5a20" stroke-width="2"/>
+    <rect x="20" y="-12" width="24" height="12" fill="#b42318"/><text x="25" y="-16" fill="#b42318" font-weight="700">+</text>
+    <rect x="106" y="-12" width="24" height="12" fill="#333"/><text x="113" y="-16" font-weight="700">−</text>
+    <text x="40" y="46">battery</text>
+  </g>
+  <!-- red cable -->
+  <path d="M72 68 C 200 10, 330 10, 442 68" fill="none" stroke="#b42318" stroke-width="5"/>
+  <!-- black cable -->
+  <path d="M528 68 C 470 200, 300 230, 160 210" fill="none" stroke="#222" stroke-width="5"/>
+  <!-- numbers -->
+  <g font-weight="700" fill="#fff">
+    <circle cx="72" cy="52" r="12" fill="#b42318"/><text x="68" y="57">1</text>
+    <circle cx="442" cy="52" r="12" fill="#b42318"/><text x="438" y="57">2</text>
+    <circle cx="545" cy="52" r="12" fill="#222"/><text x="541" y="57">3</text>
+    <circle cx="160" cy="226" r="12" fill="#222"/><text x="156" y="231">4</text>
+  </g>
+  <text x="200" y="30" fill="#b42318" font-weight="600">red: + to +</text>
+  <text x="300" y="250" font-weight="600">black: good − to bare metal on dead car (last)</text>
+</svg>

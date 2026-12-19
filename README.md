@@ -1,0 +1,148 @@
+# Lantern: an offline field library
+
+Lantern is a library of practical knowledge that keeps working when the internet doesn't: first aid, survival, food, repair and power, electronics and coding. It runs on your own computer and opens in your web browser. It needs no account, sends no telemetry, and makes no network calls except when you choose to download modules.
+
+**Every article is graded by evidence and cites its sources.** It also has printable checklists, diagrams, an offline map for your rally points, and an optional local AI that answers only from the library.
+
+### Instant answers
+
+| You do this | Lantern responds in |
+|---|---|
+| Search the whole library | **about 2 milliseconds** (the slowest of 30 test searches took 12 ms) |
+| Open an article with its knowledge map | **about 2 milliseconds** |
+| Ask a question (default, no AI) | **milliseconds**: you get the best matching passages straight away |
+| Ask with the optional local AI turned on | about 2–3 seconds on a normal PC, longer on old hardware |
+
+Measured on an ordinary Windows desktop with all 6 modules installed. A blink takes about 100 ms, so results show up before you've finished pressing Enter.
+
+### 100% offline
+
+- **No internet needed.** Once you've downloaded the modules, you can unplug the router and Lantern works exactly the same.
+- **Nothing leaves your computer.** There are no accounts, no tracking, no telemetry and no cloud services. Lantern only talks to the internet when *you* click Install on the Modules page.
+- **Nothing to install.** It's one program plus a folder of module files. Copy that folder to a USB stick and it runs on any Windows PC. It also runs on Linux and macOS with Python.
+- **Works during outages.** It runs on a laptop on battery, and with `--host 0.0.0.0` other people's phones on the same Wi-Fi hotspot can use it too.
+
+## How it works: no AI inside
+
+**Lantern is not an AI and has no language model in it.** Everything it shows you is text that people wrote or that was taken word for word from a source document. Nothing is generated, guessed or paraphrased. It works the same way on a ten-year-old laptop with no internet and no GPU.
+
+It's fast because the work is done ahead of time ("pre-baked"):
+
+- **A network of articles (nodes and links).** Each article is a node. When a module is built, every `[[link]]` between articles is saved in the module file as a connection, and topic tags are saved alongside. When Lantern starts, it also connects articles that share topics. That takes milliseconds and happens once. So when you open article A, Lantern already knows A is connected to B, C and D. It simply looks them up to draw the knowledge map and the Related list.
+- **A search index.** When a module is built, every section of every article is broken into words and stored in a full-text index (SQLite FTS5). Searching is an index lookup, like the index at the back of a book, not a computer reading everything again. Results are ranked by how well the words match and how many of your words appear.
+- **Evidence grades, sources and checklists** are plain stored data that is shown exactly as written.
+
+**The one optional exception is "Ask with local AI".** If you install Ollama yourself, the Ask box first does the same index lookup to find the best passages in your library. It then hands only those passages to a model running on your own computer, which writes a short answer that cites them. Without Ollama, which is the default, Ask doesn't use AI at all. It shows you the most relevant passages from the library. Lantern never sends anything to an online AI service.
+
+## Get started (Windows)
+
+1. Download **`Lantern.exe`** from the [latest release](../../releases/latest).
+2. Put it in a folder of its own (for example `Documents\Lantern`) and double-click it.
+   Windows may warn that the app is unrecognised, because it isn't code-signed. Click **More info → Run anyway**.
+3. Your browser opens Lantern. Click **Get modules → Install all**. That's about 1.2 MB, and each module is a single `.lkm` file saved in a `modules` folder next to the exe.
+4. That's it. From now on everything works offline. To stop Lantern, close its console window.
+
+To put it on another computer without internet, copy the folder (exe plus `modules`) to a USB stick.
+
+## Linux, macOS, or Windows with Python
+
+Download `Lantern-<version>-source.zip` from the release and unzip it. Then run `sh start.sh` (Linux and macOS) or double-click `start.bat` (Windows). The only requirement is Python 3.9 or newer; Lantern uses only the standard library.
+
+Options: `--port 8787`, `--no-browser`, and `--host 0.0.0.0` to share Lantern with phones and laptops on your Wi-Fi.
+
+## Modules
+
+| Module | What's in it |
+|---|---|
+| First Aid & Medical | Severe bleeding and tourniquets, CPR, choking, recovery position, burns, shock, heat and cold, anaphylaxis, stroke and heart attack, wounds, dehydration and ORS, a home-remedies evidence check, and kit and casualty-check checklists |
+| Survival & Preparedness | Water purification and storage, survival priorities, shelter, fire, sanitation, signalling, a go-bag and a household plan, plus 34 articles imported from FEMA's *Are You Ready?* guide |
+| Food, Growing & Foraging | Food safety during outages, safe home canning, drying, emergency nutrition, high-yield gardening, safe foraging, and a two-week food supply checklist |
+| Repair, Power & Skills | Generator safety and sizing, small solar systems, jump-starting a car, radios and emergency frequencies, navigating without GPS, knots, utility shut-offs, and a power-outage checklist |
+| Electronics & Circuit Boards | Ohm's law, components, resistor codes, LED resistors, multimeters, soldering, schematics, microcontrollers, PCB design in KiCad, making boards at home, electrical safety, and a PCB review checklist |
+| Coding | Programming fundamentals, quick references for Python, JavaScript, SQL and the command line, Git, a debugging method, and a debugging checklist |
+
+## Evidence grades
+
+- **A: official / consensus.** Government manuals, standards bodies, major medical consensus (ILCOR, AHA, WHO, CDC), and official documentation.
+- **B: established practice.** Field manuals, long-standing trade practice, and expert references.
+- **C: traditional / anecdotal.** Included only where it's useful, always labelled, and with warnings where it could hurt someone.
+
+You can filter search by grade. Articles imported automatically from source documents carry an **"imported · unreviewed"** label until a person checks them.
+
+> **Medical disclaimer.** Lantern is a reference, not a substitute for training or professional care. In an emergency, call your local emergency number first. The medical articles follow current published guidance but have not yet been reviewed by a clinician.
+
+## Optional local AI
+
+Install [Ollama](https://ollama.com), run `ollama pull llama3.2:3b` (or any model you like), and reload Lantern. The dot next to **Ask** turns green.
+
+The model is told to answer only from passages it retrieves from your modules, to cite them, to prefer A and B evidence, and to keep safety warnings. Cloud-hosted Ollama models are never used. `LANTERN_MODEL` picks the model, and `OLLAMA_HOST` points Lantern at another Ollama server.
+
+## Offline maps (optional)
+
+Put one or more raster `.mbtiles` files in `maps/` and restart Lantern. Without one, you can still drop pins on a coordinate grid. Pins stay in your browser and can be exported as JSON.
+
+One way to make a map file for your area is QGIS: *Processing → Generate XYZ tiles (MBTiles)*. Use a basemap you're licensed to use, and keep its attribution (OpenStreetMap data is ODbL).
+
+## Write and build modules
+
+Module sources live in `content/<module>/`. Each article is a Markdown file with front matter:
+
+```markdown
+---
+title: Severe Bleeding and Tourniquets
+kind: article            # or checklist
+grade: A                 # A, B or C
+tags: bleeding, trauma, tourniquet
+summary: One sentence that answers the question.
+caution: Optional red warning banner.
+sources:
+  - US Army TC 4-02.1, First Aid (2015)
+---
+## Section
+Text with **bold**, `code`, [[links-to-other-articles]], tables, > notes, > ! danger notes,
+![Caption](diagram.svg) from assets/, and checklists:
+- [ ] item
+```
+
+Build with `python build_module.py --all`. Stop Lantern first on Windows, because it locks module files while running.
+
+## Import manuals and guides
+
+`import_source.py` turns a PDF, HTML, TXT or Markdown document into graded, cited Lantern articles. It removes running headers and footers, page numbers and contents pages. It finds chapter and section headings, merges tiny sections, splits long ones, and turns WARNING and CAUTION blocks into red callouts. Every article gets tags, a summary and page-numbered citations.
+
+```bash
+python import_source.py guide.pdf --module survival --grade A \
+    --title "FEMA, Are You Ready? (P-2064, 2020)" --prefix fema-ayr \
+    --url https://www.ready.gov/collection/are-you-ready --license "US federal work, public domain"
+python import_source.py guide.pdf ... --dry-run     # preview the articles first
+python import_source.py --fetch                     # download the vetted documents in sources/sources.json
+python import_source.py --manifest                  # import all of them
+python build_module.py --all
+```
+
+PDF import uses poppler's `pdftotext` if it's installed (it ships with Git for Windows), or `pip install pypdf`.
+
+**Only import what you may redistribute:** US federal works, documents marked "Distribution A: approved for public release", or openly licensed works whose terms you follow. `sources/sources.json` lists vetted documents and notes the ones left out deliberately:
+
+- TC 3-25.26 (2013) is restricted (Distribution C).
+- OpenStax University Physics is CC BY-NC-SA and forbids feeding its text to language models.
+- *Where There Is No Doctor* needs Hesperian's permission for digital redistribution.
+
+## Make a release
+
+```bash
+python release.py              # modules, catalog.json (with SHA-256), Lantern.exe (PyInstaller), source zip -> dist/
+python release.py --publish    # also creates the GitHub release with gh
+```
+
+The app's Modules page reads `catalog.json` from the latest release. It checks each download's checksum before installing it. Set `LANTERN_REPO=owner/name` or `LANTERN_CATALOG=<url>` to point Lantern at another catalog.
+
+## API (for scripts and agents)
+
+`GET /api/modules`, `/api/search?q=&module=&grade=&kind=`, `/api/article/<id>`, `/api/graph/<id>`, `/api/browse?module=&kind=`, `/api/catalog`, `/api/tiles/<map>/<z>/<x>/<y>` and `/api/ai`.
+
+`POST /api/ask {"q": "..."}` and `/api/install`, `/api/remove {"id": "..."}`. POST requests need a JSON content type, and requests from other web origins are refused. Lantern listens only on 127.0.0.1 unless you choose otherwise.
+
+## Copyright
+
+Copyright © 2026 marckaz. All rights reserved. You may download and use the official releases for personal, non-commercial purposes; any other use needs permission. See `LICENSE` for the details. Imported articles reproduce US government works, which are in the public domain.

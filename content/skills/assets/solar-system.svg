@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 270" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="600" height="270" fill="#fff"/>
+  <!-- panel -->
+  <g transform="translate(20 30)">
+    <rect width="110" height="70" fill="#1f3b63" stroke="#0e2340" stroke-width="2"/>
+    <g stroke="#5b7fb0" stroke-width="1">
+      <line x1="27" y1="0" x2="27" y2="70"/><line x1="55" y1="0" x2="55" y2="70"/><line x1="83" y1="0" x2="83" y2="70"/>
+      <line x1="0" y1="23" x2="110" y2="23"/><line x1="0" y1="47" x2="110" y2="47"/>
+    </g>
+    <text x="10" y="92" font-weight="600">Solar panel</text>
+    <text x="10" y="108" fill="#666">DC, rated in W</text>
+  </g>
+  <!-- controller -->
+  <g transform="translate(200 40)">
+    <rect width="100" height="60" rx="6" fill="#eef3f8" stroke="#2f5f9e" stroke-width="2"/>
+    <text x="14" y="28" font-weight="600">Charge</text><text x="14" y="44" font-weight="600">controller</text>
+    <text x="0" y="80" fill="#666">MPPT or PWM</text>
+  </g>
+  <!-- battery -->
+  <g transform="translate(200 160)">
+    <rect width="100" height="64" rx="5" fill="#f4efe4" stroke="#7a5a20" stroke-width="2"/>
+    <rect x="14" y="-8" width="16" height="8" fill="#b42318"/><rect x="70" y="-8" width="16" height="8" fill="#333"/>
+    <text x="16" y="38" font-weight="600">12 V battery</text>
+    <text x="16" y="54" fill="#666">Ah × V = Wh</text>
+  </g>
+  <!-- fuse -->
+  <g transform="translate(160 140)">
+    <rect width="30" height="14" rx="3" fill="#f2a33a" stroke="#a2661a"/>
+    <text x="-130" y="12" fill="#b42318" font-weight="600">fuse close to battery +</text>
+  </g>
+  <!-- DC loads -->
+  <g transform="translate(370 40)">
+    <rect width="100" height="60" rx="6" fill="#eef8f1" stroke="#2f7d4f" stroke-width="2"/>
+    <text x="14" y="28" font-weight="600">12 V loads</text><text x="14" y="44" fill="#666">lights, USB, fridge</text>
+  </g>
+  <!-- inverter -->
+  <g transform="translate(370 160)">
+    <rect width="100" height="64" rx="6" fill="#f6eef8" stroke="#7a4fb0" stroke-width="2"/>
+    <text x="14" y="30" font-weight="600">Inverter</text><text x="14" y="48" fill="#666">(optional)</text>
+  </g>
+  <g transform="translate(500 170)">
+    <rect width="80" height="44" rx="6" fill="#fff" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="10" y="20">AC mains</text><text x="10" y="36" fill="#666">appliances</text>
+  </g>
+  <!-- wires -->
+  <g fill="none" stroke-width="3">
+    <path d="M130 65 H200" stroke="#b42318"/>
+    <path d="M300 70 H370" stroke="#b42318"/>
+    <path d="M230 100 V152" stroke="#b42318"/>
+    <path d="M300 192 H370" stroke="#b42318"/>
+    <path d="M470 192 H500" stroke="#7a4fb0"/>
+  </g>
+  <text x="140" y="58" fill="#666" font-size="11">PV +/−</text>
+  <text x="306" y="62" fill="#666" font-size="11">load out</text>
+  <text x="306" y="184" fill="#666" font-size="11">fused</text>
+  <text x="20" y="255" fill="#555">Connect battery to controller first, then the panel. Disconnect in reverse order.</text>
+</svg>

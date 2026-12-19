@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 220" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="560" height="220" fill="#fff"/>
+  <g stroke="#1d1b18" stroke-width="2.5" fill="none">
+    <!-- battery -->
+    <line x1="60" y1="70" x2="60" y2="95"/>
+    <line x1="40" y1="95" x2="80" y2="95"/>
+    <line x1="50" y1="105" x2="70" y2="105"/>
+    <line x1="60" y1="105" x2="60" y2="170"/>
+    <!-- top wire to resistor -->
+    <path d="M60 70 V40 H160"/>
+    <!-- resistor zigzag -->
+    <path d="M160 40 l10 -12 l20 24 l20 -24 l20 24 l20 -24 l20 24 l10 -12"/>
+    <path d="M280 40 H380 V70"/>
+    <!-- LED (diode pointing down) -->
+    <path d="M360 70 H400 L380 104 Z" fill="#fde68a"/>
+    <line x1="358" y1="104" x2="402" y2="104"/>
+    <path d="M380 104 V170 H60"/>
+    <!-- light arrows -->
+    <path d="M408 78 l18 -12 M420 66 l6 0 l0 6" stroke="#d97706"/>
+    <path d="M408 92 l18 -12 M420 80 l6 0 l0 6" stroke="#d97706"/>
+  </g>
+  <text x="90" y="92" font-weight="700">+</text>
+  <text x="18" y="135">V supply</text>
+  <text x="185" y="72" font-weight="600">R = (Vs − Vf) ÷ I</text>
+  <text x="410" y="56">anode (+, long leg)</text>
+  <text x="410" y="122">cathode (−, flat side)</text>
+  <text x="200" y="195" fill="#555">current flows: + → resistor → LED → back to −</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="520" height="300" fill="#fff"/>
+  <!-- bottle cut upside down -->
+  <path d="M120 30 L240 30 L240 200 L200 240 L200 262 L160 262 L160 240 L120 200 Z" fill="#eef5f8" stroke="#3b4a5a" stroke-width="2"/>
+  <rect x="122" y="40" width="116" height="22" fill="#7fb3d5" opacity=".7"/>
+  <rect x="122" y="62" width="116" height="14" fill="#e0d6c2"/>
+  <rect x="122" y="76" width="116" height="40" fill="#3a3a3a"/>
+  <rect x="122" y="116" width="116" height="44" fill="#e8d7a8"/>
+  <path d="M122 160 L238 160 L238 198 L200 236 L160 236 L122 198 Z" fill="#9aa0a6"/>
+  <!-- drip -->
+  <path d="M180 270 q-6 10 0 14 q6 -4 0 -14z" fill="#2f5f9e"/>
+  <rect x="140" y="286" width="80" height="6" fill="#3b4a5a"/>
+  <!-- labels -->
+  <g fill="#1d1b18">
+    <text x="262" y="56">dirty water poured in</text>
+    <text x="262" y="74">cloth or coffee filter</text>
+    <text x="262" y="100">crushed charcoal (from a fire, not briquettes)</text>
+    <text x="262" y="142">fine sand</text>
+    <text x="262" y="200">gravel and small stones</text>
+    <text x="262" y="280">clearer water out</text>
+  </g>
+  <g stroke="#888" stroke-width="1">
+    <line x1="240" y1="51" x2="258" y2="51"/><line x1="240" y1="69" x2="258" y2="69"/>
+    <line x1="240" y1="96" x2="258" y2="96"/><line x1="240" y1="138" x2="258" y2="138"/>
+    <line x1="232" y1="196" x2="258" y2="196"/><line x1="200" y1="276" x2="258" y2="276"/>
+  </g>
+  <text x="20" y="150" fill="#b42318" font-weight="700" transform="rotate(-90 40 150)">STILL BOIL OR TREAT</text>
+</svg>

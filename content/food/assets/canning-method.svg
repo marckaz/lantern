@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 250" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="600" height="250" fill="#fff"/>
+  <rect x="200" y="14" width="200" height="48" rx="8" fill="#f4efe4" stroke="#7a5a20" stroke-width="2"/>
+  <text x="300" y="35" text-anchor="middle" font-weight="700">What are you canning?</text>
+  <text x="300" y="52" text-anchor="middle" fill="#666">Check acidity (pH)</text>
+  <path d="M250 62 L140 104" stroke="#555" stroke-width="2" fill="none"/>
+  <path d="M350 62 L460 104" stroke="#555" stroke-width="2" fill="none"/>
+  <text x="120" y="86" fill="#2f7d4f" font-weight="600">pH 4.6 or lower</text>
+  <text x="400" y="86" fill="#b42318" font-weight="600">pH above 4.6</text>
+  <!-- left -->
+  <rect x="30" y="106" width="230" height="64" rx="8" fill="#eef8f1" stroke="#2f7d4f" stroke-width="2"/>
+  <text x="145" y="128" text-anchor="middle" font-weight="700">High-acid</text>
+  <text x="145" y="146" text-anchor="middle">fruit, jam, pickles, sauerkraut,</text>
+  <text x="145" y="162" text-anchor="middle">tomatoes WITH added acid</text>
+  <rect x="30" y="182" width="230" height="44" rx="8" fill="#2f7d4f"/>
+  <text x="145" y="209" text-anchor="middle" fill="#fff" font-weight="700">Boiling water bath</text>
+  <!-- right -->
+  <rect x="340" y="106" width="230" height="64" rx="8" fill="#fdecea" stroke="#b42318" stroke-width="2"/>
+  <text x="455" y="128" text-anchor="middle" font-weight="700">Low-acid</text>
+  <text x="455" y="146" text-anchor="middle">vegetables, beans, meat, fish,</text>
+  <text x="455" y="162" text-anchor="middle">poultry, soups, stock</text>
+  <rect x="340" y="182" width="230" height="44" rx="8" fill="#b42318"/>
+  <text x="455" y="209" text-anchor="middle" fill="#fff" font-weight="700">Pressure canner ONLY</text>
+  <text x="300" y="244" text-anchor="middle" fill="#555">Always use a tested recipe and adjust for altitude.</text>
+</svg>

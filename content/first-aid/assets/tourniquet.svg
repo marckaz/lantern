@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="520" height="220" fill="#fff"/>
+  <!-- arm -->
+  <path d="M20 95 Q60 80 120 84 L380 92 Q430 94 470 88 Q500 86 505 110 Q500 134 470 132 Q430 128 380 130 L120 140 Q60 144 20 128 Z" fill="#f3d9c4" stroke="#8a6a55" stroke-width="2"/>
+  <text x="36" y="76" fill="#555">shoulder</text>
+  <text x="445" y="72" fill="#555">hand</text>
+  <!-- elbow joint marker -->
+  <line x1="250" y1="84" x2="250" y2="140" stroke="#8a6a55" stroke-dasharray="4 4"/>
+  <text x="222" y="165" fill="#555">elbow (joint)</text>
+  <text x="212" y="182" fill="#b42318" font-weight="600">never on a joint</text>
+  <!-- wound -->
+  <ellipse cx="350" cy="110" rx="16" ry="9" fill="#b42318"/>
+  <text x="328" y="160" fill="#b42318" font-weight="600">wound</text>
+  <!-- tourniquet -->
+  <rect x="285" y="78" width="16" height="66" rx="3" fill="#1f2a37"/>
+  <rect x="266" y="58" width="54" height="10" rx="4" fill="#3b4a5a" transform="rotate(-12 293 63)"/>
+  <text x="250" y="40" fill="#1f2a37" font-weight="600">tourniquet</text>
+  <!-- distance arrow -->
+  <line x1="293" y1="148" x2="350" y2="148" stroke="#2f5f9e" stroke-width="2"/>
+  <path d="M293 148 l8 -5 v10 z M350 148 l-8 -5 v10 z" fill="#2f5f9e"/>
+  <text x="340" y="205" fill="#2f5f9e" font-weight="600">5 to 8 cm (2 to 3 in)</text>
+  <text x="340" y="190" fill="#2f5f9e" font-weight="600">above the wound:</text>
+  <!-- heart direction -->
+  <path d="M180 30 L110 30" stroke="#555" stroke-width="2"/>
+  <path d="M110 30 l10 -6 v12 z" fill="#555"/>
+  <text x="118" y="22" fill="#555">toward the heart</text>
+</svg>

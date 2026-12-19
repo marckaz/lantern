@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 200" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="620" height="200" fill="#fff"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#555"/></marker></defs>
+  <g font-weight="700" text-anchor="middle">
+    <rect x="10" y="50" width="130" height="70" rx="10" fill="#f4efe4" stroke="#7a5a20" stroke-width="2"/><text x="75" y="82">Working</text><text x="75" y="100">folder</text>
+    <rect x="170" y="50" width="130" height="70" rx="10" fill="#eef3f8" stroke="#2f5f9e" stroke-width="2"/><text x="235" y="82">Staging</text><text x="235" y="100">area</text>
+    <rect x="330" y="50" width="130" height="70" rx="10" fill="#eef8f1" stroke="#2f7d4f" stroke-width="2"/><text x="395" y="82">Local</text><text x="395" y="100">history</text>
+    <rect x="490" y="50" width="120" height="70" rx="10" fill="#f6eef8" stroke="#7a4fb0" stroke-width="2"/><text x="550" y="82">Remote</text><text x="550" y="100">(shared)</text>
+  </g>
+  <g stroke="#555" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M140 72 H168"/><path d="M300 72 H328"/><path d="M460 72 H488"/>
+    <path d="M550 122 C 550 175, 75 175, 75 124"/>
+  </g>
+  <g font-family="Consolas, monospace" fill="#1d1b18">
+    <text x="128" y="40">git add</text><text x="282" y="40">git commit</text><text x="446" y="40">git push</text>
+    <text x="290" y="190">git pull (fetch + merge)</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "id": "electronics",
+  "title": "Electronics & Circuit Boards",
+  "version": "0.1.0",
+  "description": "Ohm's law, components, reading schematics, multimeters, soldering, microcontrollers, designing PCBs in KiCad and making boards at home.",
+  "color": "#0f766e",
+  "order": 5
+}

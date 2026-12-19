@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern: offline field library</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M9 2h6v2H9zM8 5h8l1 3H7zM7 9h10v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z" fill="currentColor" opacity=".25"/><path d="M12 11c1.6 1.8 2 3 2 4a2 2 0 0 1-4 0c0-1 .4-2.2 2-4z" fill="var(--flame)"/><path d="M9 2h6M8 5h8l1 3H7l1-3zM7 9h10v9a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <span>Lantern</span>
+  </a>
+  <form id="searchForm" class="search" role="search">
+    <input id="q" type="search" placeholder="Search the library: tourniquet, purify water, LED resistor…" autocomplete="off" aria-label="Search">
+    <select id="fModule" aria-label="Module"><option value="">All modules</option></select>
+    <select id="fGrade" aria-label="Minimum evidence" title="Minimum evidence grade">
+      <option value="C">Any evidence</option>
+      <option value="B">B or better</option>
+      <option value="A">A only</option>
+    </select>
+  </form>
+  <nav class="tabs">
+    <a href="#/browse" data-tab="browse">Browse</a>
+    <a href="#/modules" data-tab="modules">Modules</a>
+    <a href="#/checklists" data-tab="checklists">Checklists</a>
+    <a href="#/map" data-tab="map">Map</a>
+    <a href="#/ask" data-tab="ask">Ask <span id="aiDot" class="dot" title="Local AI status"></span></a>
+  </nav>
+  <form id="askBar" class="askbar" role="search" aria-label="Ask the library">
+    <span class="askicon" aria-hidden="true">?</span>
+    <input id="askBarQ" type="text" autocomplete="off" aria-label="Ask a question">
+    <button class="primary" type="submit">Ask</button>
+  </form>
+  <div id="askPanel" class="askpanel" hidden>
+    <div class="askpanel-head">
+      <span class="note">Answers come only from your installed modules. In an emergency, call your local emergency number first.</span>
+      <span><a id="askPanelFull" href="#/ask">Open in Ask tab</a> <button id="askPanelClose" class="x" aria-label="Close answer">✕</button></span>
+    </div>
+    <div id="askPanelOut"></div>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <span>Runs offline. Nothing you search leaves this computer.</span>
+  <span class="legend">
+    <span class="g gA">A</span> official / consensus
+    <span class="g gB">B</span> established practice
+    <span class="g gC">C</span> traditional / anecdotal
+  </span>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="560" height="190" fill="#fff"/>
+  <line x1="20" y1="80" x2="140" y2="80" stroke="#999" stroke-width="4"/>
+  <line x1="420" y1="80" x2="540" y2="80" stroke="#999" stroke-width="4"/>
+  <rect x="140" y="50" width="280" height="60" rx="28" fill="#e8d7a8" stroke="#a88f5a" stroke-width="2"/>
+  <rect x="180" y="50" width="22" height="60" fill="#f2d200"/>
+  <rect x="222" y="50" width="22" height="60" fill="#8a2be2"/>
+  <rect x="264" y="50" width="22" height="60" fill="#d62828"/>
+  <rect x="360" y="50" width="22" height="60" fill="#c9a227"/>
+  <g text-anchor="middle" font-weight="600">
+    <text x="191" y="136">yellow</text><text x="191" y="152">4</text>
+    <text x="233" y="136">violet</text><text x="233" y="152">7</text>
+    <text x="275" y="136">red</text><text x="275" y="152">× 100</text>
+    <text x="371" y="136">gold</text><text x="371" y="152">± 5%</text>
+  </g>
+  <text x="140" y="30" fill="#555">read from this end →</text>
+  <text x="280" y="180" text-anchor="middle" font-weight="700" font-size="15">47 × 100 = 4,700 Ω = 4.7 kΩ ± 5%</text>
+</svg>

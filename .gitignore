@@ -1,0 +1,16 @@
+# built modules and maps are release assets, not source
+modules/*.lkm
+modules/*.part
+modules/*.tmp
+maps/*.mbtiles
+# downloaded source documents (large, fetched with import_source.py --fetch)
+sources/*.pdf
+sources/*.htm
+sources/*.html
+# build output
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+.venv/

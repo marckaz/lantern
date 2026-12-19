@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <rect width="520" height="220" fill="#fff"/>
+  <line x1="20" y1="180" x2="500" y2="180" stroke="#8a6a55" stroke-width="2"/>
+  <!-- head -->
+  <circle cx="80" cy="138" r="26" fill="#f3d9c4" stroke="#8a6a55" stroke-width="2"/>
+  <!-- hand under cheek -->
+  <ellipse cx="66" cy="166" rx="18" ry="8" fill="#e8c6ab" stroke="#8a6a55" stroke-width="1.5"/>
+  <!-- torso -->
+  <path d="M104 128 Q200 110 290 128 L292 172 Q200 178 104 170 Z" fill="#dfe7ea" stroke="#3b4a5a" stroke-width="2"/>
+  <!-- top arm from shoulder to cheek -->
+  <path d="M120 132 Q100 150 76 162" stroke="#3b4a5a" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- lower arm out in front -->
+  <path d="M130 170 Q160 178 190 178" stroke="#8a9aa8" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <!-- bottom leg straight -->
+  <path d="M290 165 L470 172" stroke="#8a9aa8" stroke-width="14" stroke-linecap="round"/>
+  <!-- top leg bent at right angles -->
+  <path d="M288 140 L370 118 L380 172" stroke="#3b4a5a" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- labels -->
+  <text x="20" y="30" fill="#2f5f9e" font-weight="600">head tilted back,</text>
+  <text x="20" y="46" fill="#2f5f9e" font-weight="600">mouth pointing down</text>
+  <path d="M60 52 L72 108" stroke="#2f5f9e" stroke-width="1.5"/>
+  <text x="140" y="96" fill="#555">top hand under cheek</text>
+  <path d="M150 100 L90 156" stroke="#555" stroke-width="1"/>
+  <text x="330" y="70" fill="#2f7d4f" font-weight="600">top knee bent</text>
+  <text x="330" y="86" fill="#2f7d4f" font-weight="600">at a right angle</text>
+  <path d="M368 92 L370 112" stroke="#2f7d4f" stroke-width="1.5"/>
+  <text x="405" y="205" fill="#555">lower leg straight</text>
+</svg>
