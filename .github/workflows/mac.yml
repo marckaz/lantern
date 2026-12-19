@@ -11,6 +11,14 @@ on:
       tag:
         description: "Release tag to build and attach to, e.g. v0.2.2"
         required: true
+      ref:
+        description: "Code to build, if not the tag (a branch or commit)"
+        required: false
+        default: ""
+      upload:
+        description: "Attach the builds to the release"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -34,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          ref: ${{ github.event.release.tag_name || inputs.ref || inputs.tag }}
 
       - uses: actions/setup-python@v5
         with:
@@ -53,6 +61,7 @@ jobs:
 
       - name: Test with the release's modules
         run: |
+          set -x
           mkdir -p t/modules
           cp dist/Lantern t/
           gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.lkm' -D t/modules
@@ -67,6 +76,7 @@ jobs:
             -d '{"q":"how do I stop heavy bleeding from an arm"}' http://127.0.0.1:8799/api/ask \
             | python -c "import json,sys; s=json.load(sys.stdin)['sources'][0]; print('ask:', s['id']); assert s['id']=='severe-bleeding'"
           kill $PID
+          cat t/log.txt
 
       - name: Package
         run: |
@@ -94,4 +104,5 @@ jobs:
           cd .. && unzip -l "Lantern-mac-${{ matrix.label }}.zip"
 
       - name: Attach to the release
+        if: github.event_name == 'release' || inputs.upload
         run: gh release upload "$TAG" "Lantern-mac-${{ matrix.label }}.zip" --clobber -R "$GITHUB_REPOSITORY"
